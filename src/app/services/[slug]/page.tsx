@@ -1,9 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { lines } from "@/config/site";
 import { PageHero } from "@/components/PageHero";
-import { Reveal } from "@/components/Reveal";
 
 export function generateStaticParams() { return lines.map((l) => ({ slug: l.slug })); }
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
@@ -16,31 +15,26 @@ export default async function Line({ params }: PageProps<"/services/[slug]">) {
   const l = lines[i], nxt = lines[(i + 1) % lines.length];
   return (
     <>
-      <PageHero eyebrow={`${l.n} · ${l.kicker}`} title={l.title} intro={l.line}>
+      <PageHero title={l.title} intro={`${l.kicker}. ${l.line}`}>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href={`/quote?service=${l.slug}`} className="label rounded-full bg-gold-400 px-7 py-4 font-medium text-navy-950 transition hover:bg-white">Quote this</Link>
-          {l.slug === "manning" && <Link href="/careers" className="label rounded-full border border-white/30 px-7 py-4 transition hover:bg-white/10">I&apos;m a seafarer →</Link>}
+          <Link href={`/quote?service=${l.slug}`} className="btn btn-gold">Get a {l.title.toLowerCase()} quote</Link>
+          {l.slug === "manning" && <Link href="/careers" className="btn btn-ghost">Apply as a seafarer</Link>}
         </div>
       </PageHero>
       <section className="bg-white py-24 lg:py-32">
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
-          <p className="label text-teal-500">Full scope</p>
-          <ol className="mt-10 grid border-t border-ink/10 sm:grid-cols-2 lg:grid-cols-3">
-            {l.items.map((it, k) => (
-              <Reveal key={it} delay={(k % 3) * 0.05}>
-                <li className="group flex h-full items-baseline gap-5 border-b border-ink/10 py-7 pr-6">
-                  <span className="label text-gold-500">{String(k + 1).padStart(2, "0")}</span>
-                  <span className="display-soft text-xl transition-transform duration-500 group-hover:translate-x-2">{it}</span>
-                </li>
-              </Reveal>
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:px-10">
+          <h2 className="display text-[clamp(1.8rem,3vw,2.6rem)]">What&apos;s covered</h2>
+          <ul className="grid gap-x-10 sm:grid-cols-2">
+            {l.items.map((it) => (
+              <li key={it} className="display-soft py-4 text-xl">{it}</li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
-      <Link href={`/services/${nxt.slug}`} className="group block bg-paper">
+      <Link href={`/services/${nxt.slug}`} className="group block bg-mist">
         <div className="mx-auto flex max-w-[1400px] items-end justify-between gap-6 px-6 py-20 lg:px-10">
-          <div><p className="label text-ink/45">Next port · {nxt.n}</p><p className="display mt-4 text-[clamp(2.4rem,6vw,5.4rem)] transition-colors group-hover:text-navy-700">{nxt.title}</p></div>
-          <span className="display text-5xl transition-transform duration-500 group-hover:translate-x-3">→</span>
+          <div><p className="text-slate">Next service</p><p className="display mt-3 text-[clamp(2.4rem,6vw,5.4rem)] transition-colors group-hover:text-navy-700">{nxt.title}</p></div>
+          <span aria-hidden className="display text-5xl transition-transform duration-300 group-hover:translate-x-3">→</span>
         </div>
       </Link>
     </>

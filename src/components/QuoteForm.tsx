@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { lines } from "@/config/site";
 import { Input, Area, Select, Chips } from "./Field";
 import { Vessel } from "./Vessel";
+import { submit } from "@/lib/submit";
 
 type Svc = "agency" | "manning" | "logistics" | "general";
 const SERVICES: { id: Svc; t: string; d: string; v: "osv" | "crew" | "barge" | "tug" }[] = [
@@ -35,17 +36,15 @@ export function QuoteForm() {
   const next = () => { if (capture()) setStep((s) => s + 1); };
   async function send() {
     setState("busy");
-    const r = await fetch("/api/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "quote", service: svc, ...data }) }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    if (r?.ok && j?.ref) { setRef(j.ref); setState("done"); } else setState("err");
+    const r = await submit("/api/enquiry", { kind: "quote", service: svc, ...data });
+    if (r.ok && r.ref) { setRef(r.ref); setState("done"); } else setState("err");
   }
   const line = lines.find((l) => l.slug === svc);
 
   if (state === "done") return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-10">
-      <p className="label text-teal-500">Received</p>
       <h2 className="display mt-4 text-[clamp(2.2rem,5vw,4rem)]">We have it.</h2>
-      <p className="mt-6 max-w-md text-ink/65">Your reference is <span className="font-mono font-medium text-ink">{ref}</span>. A confirmation is on its way to {String(data.email)}.</p>
+      <p className="mt-6 max-w-md text-slate">Your reference is <span className="font-mono font-medium text-ink">{ref}</span>. A confirmation is on its way to {String(data.email)}.</p>
     </motion.div>
   );
 
@@ -55,14 +54,14 @@ export function QuoteForm() {
       <ol className="mb-12 grid grid-cols-4 gap-2">
         {STEPS.map((s, i) => (
           <li key={s}>
-            <div className="h-[3px] overflow-hidden rounded bg-ink/10"><motion.div className="h-full bg-gold-500" animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.5 }} /></div>
-            <p className={`label mt-3 ${i === step ? "text-ink" : "text-ink/35"}`}>{String(i + 1).padStart(2, "0")} {s}</p>
+            <div className="h-[3px] overflow-hidden rounded bg-ink/10"><motion.div className="h-full bg-navy-900" animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.5 }} /></div>
+            <p className={`mt-3 text-sm ${i === step ? "font-semibold text-ink" : "text-slate"}`}>{i + 1}. {s}</p>
           </li>
         ))}
       </ol>
       <AnimatePresence mode="wait">
         <motion.form key={step} ref={form} onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else send(); }}
-          initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+          initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}>
           <input name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
           {step === 0 && (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -71,7 +70,7 @@ export function QuoteForm() {
                   className={`group relative overflow-hidden rounded-[4px] border p-6 text-left transition hover:border-navy-900 ${svc === s.id ? "border-navy-900 bg-navy-900 text-white" : "border-ink/15 bg-white"}`}>
                   <Vessel kind={s.v} className="mb-6 h-10 w-auto opacity-80 transition-transform duration-500 group-hover:translate-x-2" />
                   <p className="display text-xl">{s.t}</p>
-                  <p className={`mt-2 text-sm ${svc === s.id ? "text-white/60" : "text-ink/55"}`}>{s.d}</p>
+                  <p className={`mt-2 text-sm ${svc === s.id ? "text-fog" : "text-slate"}`}>{s.d}</p>
                 </button>
               ))}
             </div>
@@ -85,7 +84,7 @@ export function QuoteForm() {
                 <Input label="Port" name="port" placeholder="e.g. Onne" />
                 <Input label="ETA" name="eta" type="date" />
                 <Input label="ETD" name="etd" type="date" opt />
-                <div className="sm:col-span-2"><span className="label text-ink/55">What do you need?</span><Chips name="needs[]" options={["Port agency", "Husbandry", "Clearance", "Crew change", "Cargo docs", "Consultancy"]} /></div>
+                <div className="sm:col-span-2"><span className="text-sm font-medium">What do you need?</span><Chips name="needs[]" options={["Port agency", "Husbandry", "Clearance", "Crew change", "Cargo docs", "Consultancy"]} /></div>
               </>)}
               {svc === "manning" && (<>
                 <Input label="Rank(s) or roles" name="ranks" placeholder="e.g. Chief Officer, 2 × AB" />
@@ -96,7 +95,7 @@ export function QuoteForm() {
                 <Input label="Joining port / location" name="port" opt />
               </>)}
               {svc === "logistics" && (<>
-                <div className="sm:col-span-2"><span className="label text-ink/55">What are we moving?</span><Chips name="needs[]" options={["Provisions", "Spare parts", "Marine equipment", "General cargo", "Project cargo", "Offshore material"]} /></div>
+                <div className="sm:col-span-2"><span className="text-sm font-medium">What are we moving?</span><Chips name="needs[]" options={["Provisions", "Spare parts", "Marine equipment", "General cargo", "Project cargo", "Offshore material"]} /></div>
                 <Input label="From" name="origin" placeholder="Supplier, port or city" />
                 <Input label="To" name="destination" placeholder="Vessel, quay or site" />
                 <Input label="Needed by" name="needed_by" type="date" />
@@ -113,7 +112,7 @@ export function QuoteForm() {
               <Input label="Email" name="email" type="email" autoComplete="email" />
               <Input label="Phone / WhatsApp" name="phone" type="tel" autoComplete="tel" />
               <div className="sm:col-span-2"><Area label="Anything else?" name="notes" opt /></div>
-              <label className="flex items-start gap-3 text-sm text-ink/60 sm:col-span-2">
+              <label className="flex items-start gap-3 text-sm text-slate sm:col-span-2">
                 <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-navy-900" />
                 I agree that MAREX may use these details to respond to this request, as set out in the <a href="/privacy" className="underline">privacy notice</a>.
               </label>
@@ -122,15 +121,15 @@ export function QuoteForm() {
           {step === 3 && (
             <dl className="divide-y divide-ink/10 border-y border-ink/10">
               {[["Service", line?.title ?? "General enquiry"], ...Object.entries(data).filter(([k]) => !["consent", "company_website"].includes(k) && data[k]).map(([k, v]) => [k.replace("[]", "").replace("_", " "), Array.isArray(v) ? v.join(", ") : v])].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-4 text-sm"><dt className="label text-ink/45">{k}</dt><dd>{v}</dd></div>
+                <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-4 text-sm"><dt className="capitalize text-slate">{k}</dt><dd>{v}</dd></div>
               ))}
             </dl>
           )}
           {state === "err" && <p role="alert" className="mt-6 text-sm text-red-700">That didn&apos;t go through. Check your connection and try again.</p>}
           {step > 0 && (
             <div className="mt-10 flex items-center justify-between">
-              <button type="button" onClick={() => setStep((s) => s - 1)} className="label text-ink/50 hover:text-ink">← Back</button>
-              <button disabled={state === "busy"} className="label rounded-full bg-navy-900 px-8 py-4 font-medium text-white transition hover:bg-gold-400 hover:text-navy-950 disabled:opacity-60">
+              <button type="button" onClick={() => setStep((s) => s - 1)} className="min-h-11 px-1 font-medium text-slate hover:text-ink">← Back</button>
+              <button disabled={state === "busy"} className="btn btn-dark min-w-44">
                 {step < 3 ? "Continue →" : state === "busy" ? "Sending…" : "Send request"}
               </button>
             </div>

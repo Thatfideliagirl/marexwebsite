@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/saira/wdth.css";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import { site } from "@/config/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: { default: `${site.brand} — Shipping Agency, Manning & Marine Logistics`, template: `%s — ${site.brand}` },
+  title: { default: `${site.brand} | Ship agency, crew and marine logistics`, template: `%s | ${site.brand}` },
   description: site.description,
 };
 export const viewport: Viewport = { themeColor: "#0a1a2f" };

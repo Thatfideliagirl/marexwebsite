@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { Newsletter } from "@/components/Newsletter";
 
-export const metadata: Metadata = { title: "Dispatches" };
+export const metadata: Metadata = { title: "Dispatches", description: "MAREX company news and port notices." };
 
 export default function News() {
   return (
     <>
-      <PageHero eyebrow="Dispatches · News" title="From the desk" intro="Company news, port notices and announcements." />
+      <PageHero title="From the desk" intro="Company news, port notices and announcements." />
       <section className="bg-white py-24 lg:py-32">
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
-          <div className="grid place-items-center rounded-[4px] border border-dashed border-ink/20 px-6 py-24 text-center">
-            <p className="label text-ink/40">No dispatches yet</p>
-            <p className="display-soft mt-4 max-w-md text-2xl">The first notice goes out soon. Get it by email.</p>
-            <div className="mt-8 w-full max-w-md"><Newsletter /></div>
-          </div>
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <h2 className="display-soft text-3xl">No dispatches yet.</h2>
+          <p className="mt-4 text-slate">The first notice goes out soon. Leave your email and it comes to you.</p>
+          <div className="mx-auto mt-8 max-w-md text-left"><Newsletter /></div>
         </div>
       </section>
     </>

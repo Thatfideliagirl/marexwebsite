@@ -42,8 +42,7 @@ function Row({ text, code, active }: { text: string; code: string; active: boole
           </span>
         ))}
       </div>
-      <span className="label hidden text-teal-400 md:inline">{code}</span>
-      <span className="label hidden text-gold-400 lg:inline">On request</span>
+      <span className="data hidden text-teal-400 md:inline">{code}</span>
     </div>
   );
 }

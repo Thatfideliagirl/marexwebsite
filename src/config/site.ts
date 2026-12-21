@@ -14,7 +14,7 @@ export const site = {
 
 export const nav = [
   { href: "/about", label: "The Bridge", hint: "About us" },
-  { href: "/services", label: "Services", hint: "Agency · Crew · Logistics" },
+  { href: "/services", label: "Services", hint: "Agency, crew and logistics" },
   { href: "/fleet", label: "Fleet", hint: "Marine resources" },
   { href: "/news", label: "Dispatches", hint: "News & notices" },
   { href: "/contact", label: "Hail Us", hint: "Contact" },
