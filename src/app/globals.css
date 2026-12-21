@@ -87,3 +87,10 @@ a, button, summary, label:has(input) { cursor: pointer; }
 
 /* homepage: one fixed backdrop whose colour follows the section in view */
 .scene-bg { position: fixed; inset: 0; z-index: -20; background: var(--scene, var(--color-paper)); transition: background-color .8s ease; }
+
+/* a section that is always dark (teal FAQ): page text tokens switch to light inside it */
+.surface-dark { --color-ink: #eef5f7; --color-slate: #b8ccd3; }
+.surface-dark .kicker { color: #7fe0e4; }
+/* closing call: the hero still, day or night */
+.cta-bg { background-image: url(/media/hero-day.jpg); }
+:root[data-theme="night"] .cta-bg { background-image: url(/media/hero-night.jpg); }
