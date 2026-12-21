@@ -1,6 +1,8 @@
 import Link from "@/components/Link";
 import { site, nav, lines } from "@/config/site";
 import { Newsletter } from "./Newsletter";
+import Image from "next/image";
+import lockup from "../../public/brand/marex-logo-light.png";
 
 export function Footer() {
   return (
@@ -8,6 +10,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
         <div className="grid gap-12 py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)]">
           <div>
+            <Image src={lockup} alt={`MAREX, ${site.legalName}`} className="mb-10 h-auto w-64" sizes="256px" />
             <p className="display-soft max-w-sm text-2xl text-white">Port notices and company news, by email.</p>
             <div className="mt-6"><Newsletter dark /></div>
           </div>
@@ -34,7 +37,7 @@ export function Footer() {
           </div>
         </div>
         <p aria-hidden className="display select-none text-center text-[21vw] leading-[0.8] text-white/[0.04] lg:text-[18vw]">MAREX</p>
-        <div className="flex flex-wrap items-center justify-between gap-4 py-6 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 py-6 pr-20 text-sm">
           <p>© 2026 {site.legalName}</p>
           <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">Privacy notice</Link>
         </div>
