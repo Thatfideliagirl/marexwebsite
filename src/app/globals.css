@@ -14,8 +14,8 @@
   --color-ink: #0b1626;
   --color-mist: #8fa3bb;
 
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Inter Tight Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,6 +29,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--color-gold-400); color: var(--color-navy-950); }
+
+/* Wide, engineered display cut: hull-marking / port-signage feel */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.display-soft { font-family: var(--font-display); font-stretch: 112%; font-weight: 380; letter-spacing: -0.02em; line-height: 1.05; }
 
 .label {
   font-family: var(--font-mono);
@@ -53,3 +64,10 @@ details[open] .plus { transform: rotate(45deg); }
   .drift, .beacon::after { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(0deg) } 50% { transform: translateY(2px) rotate(-0.6deg) } }
+.bob { animation: bob 6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes blink { 0%,92%,100% { opacity: 1 } 95% { opacity: .15 } }
+.blink { animation: blink 3.2s steps(1) infinite; }
+.grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .bob, .blink { animation: none; } }

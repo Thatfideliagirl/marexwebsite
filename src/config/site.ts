@@ -1,49 +1,62 @@
-// Single source for account/brand-specific values. Anything null is hidden in the UI.
-// Later these move into the admin (Supabase "site_settings") so the client can edit them.
+// Single source for brand/contact values. Anything null is hidden in the UI.
+// These move into the admin ("site_settings" in Supabase) so the client can edit them.
 export const site = {
   brand: "MAREX",
   legalName: "Marine Experts Shipping Company Ltd",
-  description:
-    "Shipping agency, manning and marine logistics for shipowners, vessel operators and offshore companies — run from Port Harcourt, Nigeria.",
+  description: "Ship agency, crew and marine logistics out of Port Harcourt, Nigeria.",
   address: "Km 10 Eleme-Akpajo Expressway, Port Harcourt, Rivers State, Nigeria",
+  addressShort: "Km 10 Eleme-Akpajo Expressway",
   phone: null as string | null,
   whatsapp: null as string | null,
   email: null as string | null,
-  social: { instagram: null, facebook: null, linkedin: null } as Record<string, string | null>,
   coords: { lat: "04°49′N", lon: "007°03′E" },
 };
 
 export const nav = [
-  { href: "/#bridge", label: "The Bridge" },
-  { href: "/#lines", label: "Lines of Work" },
-  { href: "/#how", label: "How We Work" },
-  { href: "/#faq", label: "Before You Ask" },
-  { href: "/#hail", label: "Hail Us" },
+  { href: "/about", label: "The Bridge", hint: "About us" },
+  { href: "/services", label: "Services", hint: "Agency · Crew · Logistics" },
+  { href: "/fleet", label: "Fleet", hint: "Marine resources" },
+  { href: "/news", label: "Dispatches", hint: "News & notices" },
+  { href: "/contact", label: "Hail Us", hint: "Contact" },
 ];
 
-export const lines = [
+export type Line = {
+  n: string; slug: "agency" | "manning" | "logistics"; title: string; kicker: string;
+  line: string; chips: string[]; items: string[];
+};
+export const lines: Line[] = [
   {
     n: "01", slug: "agency", title: "Port & Agency", kicker: "Marine / Shipping Agency",
-    blurb: "Everything a vessel needs on arrival, set up before it reaches the berth: clearance, documents, authorities, crew changes and the ship-to-shore chatter in between.",
-    items: ["Vessel & port agency", "Clearance and documentation", "Port call coordination", "Crew change coordination", "Marine consultancy"],
+    line: "Clearance, papers and port authorities handled before you reach the berth.",
+    chips: ["Port agency", "Clearance", "Crew changes"],
+    items: ["Vessel and port agency", "Vessel husbandry", "Clearance and documentation", "Port call coordination", "Crew change coordination", "Cargo documentation", "Liaison with port authorities", "Arrival and departure arrangements", "Ship-to-shore coordination", "Marine consultancy"],
   },
   {
     n: "02", slug: "manning", title: "Crew", kicker: "Manning Agency",
-    blurb: "Officers, ratings and offshore personnel — sourced, verified and placed. Certificates are checked before anyone is put forward, and the paperwork follows them aboard.",
-    items: ["Seafarer recruitment & placement", "Vessel crew supply", "Certification verification", "Offshore & onshore manpower", "Welfare & personnel admin"],
+    line: "Officers, ratings and offshore personnel. Certificates checked before anyone is put forward.",
+    chips: ["Recruitment", "Crew supply", "Cert. checks"],
+    items: ["Seafarer recruitment and placement", "Vessel crew supply", "Crew management", "Officer and rating recruitment", "Marine personnel sourcing", "Certification verification", "Crew change arrangements", "Offshore and onshore manpower", "Training coordination", "Personnel admin and welfare"],
   },
   {
-    n: "03", slug: "logistics", title: "Logistics", kicker: "Marine Logistics Services",
-    blurb: "Spares, provisions and equipment moved where the vessel or the project needs them, with cargo and material movement coordinated from quayside to site.",
-    items: ["Ship chandelling & provisions", "Spare parts sourcing & delivery", "Port & terminal logistics", "Offshore logistics coordination", "Project logistics support"],
+    n: "03", slug: "logistics", title: "Logistics", kicker: "Marine Logistics",
+    line: "Spares, stores and equipment moved to the quay, the vessel or the site.",
+    chips: ["Chandlery", "Spares", "Project cargo"],
+    items: ["Marine transportation", "Procurement support", "Offshore logistics coordination", "Marine equipment supply", "Ship chandelling and provisions", "Spare parts sourcing and delivery", "Port and terminal logistics", "General cargo handling", "Offshore and onshore material movement", "Project logistics support"],
   },
 ];
 
 export const faqs = [
-  { group: "Shipowners & operators", q: "How do I request a quotation?", a: "Use the quote form and pick the service you need. It asks only for what that service requires — vessel and port-call details for agency, rank and joining dates for crew. Pricing is by quotation, based on your requirements; there is no fixed price list." },
-  { group: "Shipowners & operators", q: "What should I send for a port-call enquiry?", a: "Vessel name and type, the port, expected arrival and departure, and what you need from us. Anything else — cargo details, crew changes, special requirements — helps, but the first message can be short." },
-  { group: "Shipowners & operators", q: "Do you cover offshore as well as port work?", a: "Offshore and onshore logistics and manpower are part of our logistics and manning lines. Tell us the scope in the quote form and we will confirm exactly what we can support." },
-  { group: "Seafarers", q: "How do I apply for a position?", a: "Use the Sign On page. You submit your rank, sea-going experience and contact details, and upload your CV and certificates in one go." },
-  { group: "Seafarers", q: "Who can see my CV and certificates?", a: "Only authorised recruitment staff. Uploaded documents are stored privately and are never publicly accessible. You are asked for consent before you submit." },
-  { group: "Partners", q: "Can we work with you as a partner or supplier?", a: "Yes. Send us a note through Hail Us describing what you offer and the vessels or projects you serve." },
+  { group: "Owners & operators", q: "How do I get a quote?", a: "Open Request a Quote and pick a service. The form only asks for what that service needs. Pricing is by quotation; there is no fixed price list." },
+  { group: "Owners & operators", q: "What do you need for a port call?", a: "Vessel name and type, the port, your ETA and ETD, and what you need from us. Cargo details and crew changes help, but a short first message is fine." },
+  { group: "Owners & operators", q: "Do you work offshore?", a: "Offshore logistics and manpower sit inside our logistics and crew lines. Tell us the scope and we will confirm what we can support." },
+  { group: "Seafarers", q: "How do I apply?", a: "Use the crew application. Add your rank and sea time, then upload your CV and certificates in one go." },
+  { group: "Seafarers", q: "Who sees my documents?", a: "Only authorised recruitment staff. Files are stored privately and are never public. We ask for your consent before you submit." },
+  { group: "Partners", q: "Can we supply or partner with you?", a: "Yes. Send a note through Hail Us with what you offer and where you operate." },
 ];
+
+export const resources = [
+  { type: "Offshore Supply Vessel", code: "OSV", icon: "osv" },
+  { type: "Crew Boat", code: "CB", icon: "crew" },
+  { type: "Harbour Tug", code: "TUG", icon: "tug" },
+  { type: "Flat-Top Barge", code: "BRG", icon: "barge" },
+] as const;
