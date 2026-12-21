@@ -1,37 +1,52 @@
 "use client";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { motion, type MotionValue } from "framer-motion";
 
 const subscribe = (cb: () => void) => { const mo = new MutationObserver(cb); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); return () => mo.disconnect(); };
 const getTheme = () => (document.documentElement.dataset.theme === "night" ? "night" : "day");
 
-// Day and night clips of the same shot. Only the active theme's clip is downloaded;
-// the other loads when the visitor switches. Phones and slow connections get the 720p file.
-// The poster frame shows instantly, so there is never a blank hero while the video buffers.
-export function HeroVideo() {
+// Day and night clips of the same shot. The active clip loads first; once it plays, the other
+// preloads quietly, so switching day/night is an instant crossfade at the same moment in the clip.
+// Full 1080p everywhere except data-saver or slow connections (720p). object-cover crops, never stretches.
+export function HeroVideo({ scale }: { scale?: MotionValue<number> }) {
   const theme = useSyncExternalStore(subscribe, getTheme, () => "day");
   const box = useRef<HTMLDivElement>(null);
+  const prev = useRef<string | null>(null);
 
   useEffect(() => {
-    const get = (t: string) => box.current?.querySelector<HTMLVideoElement>(`video[data-t="${t}"]`);
-    const v = get(theme); if (!v) return;
+    const get = (t: string) => box.current?.querySelector<HTMLVideoElement>(`video[data-t="${t}"]`) ?? null;
+    const v = get(theme); const other = get(theme === "day" ? "night" : "day");
+    if (!v) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const small = innerWidth < 1024 || conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType ?? "");
-    if (!v.getAttribute("src")) v.src = `/media/hero-${theme}-${small ? 720 : 1080}.mp4`;
-    if (!reduce) v.play().catch(() => {});
-    const other = get(theme === "day" ? "night" : "day");
-    other?.pause();
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause(); });
+    const q = conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType ?? "") ? 720 : 1080;
+    const load = (el: HTMLVideoElement, t: string) => { if (!el.getAttribute("src")) { el.src = `/media/hero-${t}-${q}.mp4`; el.load(); } };
+    load(v, theme);
+    // continue from the same moment when switching, so it never looks like a restart or a pause
+    if (prev.current && prev.current !== theme && other && other.currentTime > 0) {
+      const t = other.currentTime;
+      const seek = () => { try { v.currentTime = t % (v.duration || 16); } catch {} };
+      if (v.readyState >= 1) seek(); else v.addEventListener("loadedmetadata", seek, { once: true });
+    }
+    prev.current = theme;
+    let alive = true;
+    const play = () => { if (!reduce && alive) v.play().catch(() => {}); };
+    play();
+    // keep the outgoing clip running until the crossfade finishes, then pause it
+    const stop = setTimeout(() => other?.pause(), 1100);
+    const warm = () => { if (other) { other.preload = "auto"; load(other, theme === "day" ? "night" : "day"); } };
+    const warmT = setTimeout(warm, 2500);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) play(); else v.pause(); });
     io.observe(v);
-    return () => io.disconnect();
+    return () => { alive = false; clearTimeout(stop); clearTimeout(warmT); io.disconnect(); };
   }, [theme]);
 
   return (
-    <div ref={box} aria-hidden className="absolute inset-0 -z-10 bg-navy-950">
+    <motion.div ref={box} aria-hidden style={scale ? { scale } : undefined} className="absolute inset-0 -z-10 bg-navy-950">
       {(["day", "night"] as const).map((t) => (
         <video key={t} data-t={t} muted loop playsInline preload="none" poster={`/media/hero-${t}.jpg`}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${theme === t ? "opacity-100" : "opacity-0"}`} />
+          className={`absolute inset-0 h-full w-full object-cover object-[60%_50%] transition-opacity duration-1000 ${theme === t ? "opacity-100" : "opacity-0"}`} />
       ))}
-    </div>
+    </motion.div>
   );
 }

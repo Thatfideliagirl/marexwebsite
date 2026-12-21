@@ -11,6 +11,7 @@ import osv from "../../public/photos/fleet-osv.jpg";
 import crewboat from "../../public/photos/fleet-crewboat.jpg";
 import tug from "../../public/photos/fleet-tug.jpg";
 import { Reveal } from "@/components/Reveal";
+import { FleetSwipe } from "@/components/FleetSwipe";
 
 const FLEET = [
   { img: osv, t: "Offshore supply vessels", d: "Deck cargo, fuel, water and stores to offshore sites." },
@@ -66,7 +67,7 @@ export default function Home() {
       </section>
 
       {/* 4. Fleet */}
-      <section data-scene="var(--color-mist)" className="py-24 lg:py-36">
+      <section data-scene="var(--color-mist)" className="overflow-hidden py-24 lg:py-36">
         <div className="mx-auto max-w-[1400px] px-5 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -74,22 +75,9 @@ export default function Home() {
               <h2 className="display mt-4 text-[clamp(2rem,4.2vw,3.6rem)]">Vessels we can arrange.</h2>
               <p className="mt-5 max-w-xl text-slate">Supply vessels, crew boats and tugs for charter, crew transfer and project support. Tell us the job and we&apos;ll match the vessel.</p>
             </div>
-            <Link href="/fleet" className="btn btn-dark">See the fleet</Link>
+            
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {FLEET.map((v, i) => (
-              <Reveal key={v.t} delay={i * 0.12} className="group overflow-hidden rounded-3xl bg-paper shadow-sm ring-1 ring-ink/8">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={v.img} alt={v.t} fill sizes="(min-width:768px) 33vw, 100vw" placeholder="blur" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
-                </div>
-                <div className="p-6">
-                  <h3 className="display text-xl">{v.t}</h3>
-                  <p className="mt-2 text-sm text-slate">{v.d}</p>
-                  <Link href="/quote?service=logistics" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-navy-700">Ask about availability <span className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <div className="mt-12"><FleetSwipe items={FLEET} /></div>
         </div>
       </section>
 

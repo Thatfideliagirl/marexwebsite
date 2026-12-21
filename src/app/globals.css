@@ -94,3 +94,4 @@ a, button, summary, label:has(input) { cursor: pointer; }
 /* closing call: the hero still, day or night */
 .cta-bg { background-image: url(/media/hero-day.jpg); }
 :root[data-theme="night"] .cta-bg { background-image: url(/media/hero-night.jpg); }
+.no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
