@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Before You Ask" };
 export default function FaqPage() {
   return (
     <>
-      <PageHero title="Straight answers" />
+      <PageHero title="Before you set sail" />
       <section className="bg-paper py-20 lg:py-28"><div className="mx-auto max-w-4xl px-6"><Faq /></div></section>
     </>
   );

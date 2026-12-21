@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Fleet", description: "Vessels owned,
 export default function Fleet() {
   return (
     <>
-      <PageHero title="On the water" intro="Vessels owned, managed or available through MAREX. Full particulars are shared on request." />
+      <PageHero title="Fleet &amp; marine resources" intro="Vessels owned, managed or available through MAREX. Full particulars are shared on request." />
       <section className="bg-mist py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1400px] gap-4 px-6 sm:grid-cols-2 lg:px-10">
           {resources.map((r) => (

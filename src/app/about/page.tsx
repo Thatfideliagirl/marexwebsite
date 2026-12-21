@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "The Bridge", description: "About Mar
 export default function About() {
   return (
     <>
-      <PageHero title="Who's on watch" intro={`${site.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
+      <PageHero title="About MAREX" intro={`${site.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
       <section className="bg-paper py-24 lg:py-36">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
           <p className="display-soft max-w-5xl text-[clamp(1.7rem,3.4vw,3rem)]">Owners and operators were dealing with an agent, a manning office and a supplier for one port call. <span className="text-slate">MAREX puts all three behind one desk.</span></p>
@@ -19,10 +19,11 @@ export default function About() {
           </dl>
         </div>
       </section>
-      <section className="bg-navy-950 py-24 text-white lg:py-32">
+      <section className="on-dark bg-navy-950 py-24 text-white lg:py-32">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-10 px-6 lg:px-10">
           <div>
-            <h2 className="display text-[clamp(2.2rem,6vw,5.6rem)]">{site.coords.lat}<br />{site.coords.lon}</h2>
+            <p className="kicker">Visit us</p>
+            <h2 className="display mt-4 text-[clamp(2rem,4.6vw,4rem)]">Our office in Port Harcourt</h2>
             <p className="mt-6 max-w-sm text-fog">{site.address}</p>
           </div>
           <Link href="/contact" className="btn btn-ghost">Contact us</Link>

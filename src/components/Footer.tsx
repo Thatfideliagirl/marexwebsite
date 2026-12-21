@@ -27,7 +27,6 @@ export function Footer() {
           <div>
             <p className="font-semibold text-white">Base</p>
             <address className="mt-4 text-sm not-italic leading-relaxed">{site.address}</address>
-            <p className="data mt-3">{site.coords.lat} {site.coords.lon}</p>
             <ul className="mt-3 space-y-1 text-sm">
               {site.phone && <li><a href={site.phoneHref} className="inline-flex min-h-9 items-center hover:text-white">{site.phone}</a></li>}
               {site.whatsapp && <li><a href={site.whatsapp} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">WhatsApp</a></li>}

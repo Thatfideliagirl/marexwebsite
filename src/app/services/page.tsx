@@ -10,7 +10,7 @@ const V = { agency: "osv", manning: "crew", logistics: "barge" } as const;
 export default function Services() {
   return (
     <>
-      <PageHero title="Three lines of work" intro="Agency, crew and logistics. Open one for the full scope, or go straight to a quote." />
+      <PageHero title="Our services" intro="Agency, crew and logistics. Open one for the full scope, or go straight to a quote." />
       <section className="bg-paper">
         {lines.map((l) => (
           <Link key={l.slug} href={`/services/${l.slug}`} className="group block transition-colors duration-300 odd:bg-paper even:bg-mist hover:!bg-navy-950">
