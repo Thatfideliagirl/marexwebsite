@@ -95,3 +95,10 @@ a, button, summary, label:has(input) { cursor: pointer; }
 .cta-bg { background-image: url(/media/hero-day.jpg); }
 :root[data-theme="night"] .cta-bg { background-image: url(/media/hero-night.jpg); }
 .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+/* hero still: shows instantly, the video fades in over it */
+.hero-poster { background: #060f1c url(/media/hero-day.jpg) center/cover no-repeat; }
+:root[data-theme="night"] .hero-poster { background-image: url(/media/hero-night.jpg); }
+@media (max-width: 767px) {
+  .hero-poster { background-image: url(/media/hero-day-m.jpg); }
+  :root[data-theme="night"] .hero-poster { background-image: url(/media/hero-night-m.jpg); }
+}

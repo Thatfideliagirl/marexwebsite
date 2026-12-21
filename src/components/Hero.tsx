@@ -9,7 +9,7 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 const STOPS = [0, 0.3, 0.62, 1];
 
 // Glide to a position with an ease-in-out curve (calmer than the browser's smooth scroll).
-function glide(to: number, ms = 950) {
+function glide(to: number, ms = 650) {
   const from = scrollY, d = to - from, t0 = performance.now();
   const step = (now: number) => {
     const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -46,15 +46,15 @@ export function Hero() {
       const i = dir > 0 ? p.findIndex((v) => v > y + 4) : [...p].reverse().findIndex((v) => v < y - 4);
       const target = dir > 0 ? p[i] : p[p.length - 1 - i];
       if (target === undefined || i < 0) return;
-      glide(target, target === p[3] || y >= p[3] - 4 ? 1100 : 900);
-      lockUntil = performance.now() + 950;
+      glide(target, target === p[3] || y >= p[3] - 4 ? 800 : 620);
+      lockUntil = performance.now() + 640;
     };
     const blocked = (t: EventTarget | null) => document.body.style.overflow === "hidden" || (t instanceof Element && !!t.closest("[role=dialog]"));
     const onWheel = (e: WheelEvent) => {
       const dir = Math.sign(e.deltaY); if (!dir || blocked(e.target) || !inHero(dir)) return;
       e.preventDefault();
       const now = performance.now(), gap = now - last; last = now;
-      if (gap > 200) used = false; // a fresh gesture, not trackpad inertia
+      if (gap > 160) used = false; // a fresh gesture, not trackpad inertia
       if (now < lockUntil || used) return;
       used = true; go(dir);
     };
@@ -63,7 +63,7 @@ export function Hero() {
     const onTouchMove = (e: TouchEvent) => {
       const dir = Math.sign(ty - e.touches[0].clientY); if (!dir || blocked(e.target) || !inHero(dir)) return;
       e.preventDefault();
-      if (!moved && Math.abs(ty - e.touches[0].clientY) > 24 && performance.now() > lockUntil) { moved = true; go(dir); }
+      if (!moved && Math.abs(ty - e.touches[0].clientY) > 14 && performance.now() > lockUntil) { moved = true; go(dir); }
     };
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as Element)?.closest?.("input,textarea,select,[contenteditable]")) return;
