@@ -9,7 +9,7 @@ export default function About() {
   return (
     <>
       <PageHero title="Who's on watch" intro={`${site.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
-      <section className="bg-white py-24 lg:py-36">
+      <section className="bg-paper py-24 lg:py-36">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
           <p className="display-soft max-w-5xl text-[clamp(1.7rem,3.4vw,3rem)]">Owners and operators were dealing with an agent, a manning office and a supplier for one port call. <span className="text-slate">MAREX puts all three behind one desk.</span></p>
           <dl className="mt-20 grid max-w-5xl gap-10 sm:grid-cols-[10rem_minmax(0,1fr)]">

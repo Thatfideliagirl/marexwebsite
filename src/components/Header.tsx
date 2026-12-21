@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { nav, site } from "@/config/site";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
+
+const active = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 export function Header() {
   const [solid, setSolid] = useState(false);
@@ -17,41 +20,48 @@ export function Header() {
   }, []);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${(solid || path === "/quote") && !open ? "bg-navy-950 shadow-[0_1px_0_rgba(255,255,255,.06)]" : ""}`}>
-      <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-6 lg:px-10">
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${(solid || path === "/quote") && !open ? "bg-brand/95 shadow-[0_1px_0_rgba(255,255,255,.08)] backdrop-blur-md" : ""}`}>
+      <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-6 px-5 lg:px-10">
         <Link href="/" aria-label="MAREX home" onClick={() => setOpen(false)} className="relative z-10"><Logo /></Link>
-        <nav className="hidden items-center gap-9 lg:flex" aria-label="Primary">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined} className={`label group relative py-3 transition-colors ${path.startsWith(n.href) ? "text-white" : "text-fog hover:text-white"}`}>
-              {n.label}
-              <span className={`absolute -bottom-0.5 left-0 h-px bg-gold-400 transition-all duration-500 ${path.startsWith(n.href) ? "w-full" : "w-0 group-hover:w-full"}`} />
-            </Link>
-          ))}
-          <Link href="/quote" className="btn btn-gold !min-h-11 !px-5">Request a quote</Link>
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
+          {nav.map((n) => {
+            const on = active(path, n.href);
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
+                className={`relative rounded-full px-4 py-2.5 text-[.92rem] font-semibold transition-colors ${on ? "bg-white/12 text-white" : "text-white/75 hover:bg-white/8 hover:text-white"}`}>
+                {n.label}
+                {on && <motion.span layoutId="navdot" className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-gold-400" />}
+              </Link>
+            );
+          })}
         </nav>
-        <button className="relative z-10 -mr-2 p-2 text-white lg:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
-          <span className="block w-7 space-y-[7px]">
-            <span className={`block h-px bg-white transition duration-300 ${open ? "translate-y-[8px] rotate-45" : ""}`} />
-            <span className={`block h-px bg-white transition duration-300 ${open ? "opacity-0" : ""}`} />
-            <span className={`block h-px bg-white transition duration-300 ${open ? "-translate-y-[8px] -rotate-45" : ""}`} />
-          </span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+          <Link href="/quote" className="btn btn-gold !hidden !min-h-11 !px-5 sm:!inline-flex">Request a quote</Link>
+          <button className="relative z-10 grid h-11 w-11 place-items-center text-white xl:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
+            <span className="block w-6 space-y-[6px]">
+              <span className={`block h-0.5 rounded bg-white transition duration-300 ${open ? "translate-y-[8px] rotate-45" : ""}`} />
+              <span className={`block h-0.5 rounded bg-white transition duration-300 ${open ? "opacity-0" : ""}`} />
+              <span className={`block h-0.5 rounded bg-white transition duration-300 ${open ? "-translate-y-[8px] -rotate-45" : ""}`} />
+            </span>
+          </button>
+        </div>
       </div>
       <AnimatePresence>
         {open && (
           <motion.nav initial={{ clipPath: "inset(0 0 100% 0)" }} animate={{ clipPath: "inset(0 0 0% 0)" }} exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.35, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 flex flex-col bg-navy-950 px-6 pb-10 pt-28 lg:hidden" aria-label="Mobile">
+            transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 -z-10 flex flex-col overflow-y-auto bg-brand px-6 pb-8 pt-24 xl:hidden" aria-label="Mobile">
             {nav.map((n, i) => (
-              <motion.div key={n.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.04, duration: 0.3 }}>
-                <Link href={n.href} onClick={() => setOpen(false)} className="block border-b border-white/10 py-4">
-                  <span className="display block text-[2rem] text-white">{n.label}</span>
-                  <span className="mt-1 block text-sm text-fog">{n.hint}</span>
+              <motion.div key={n.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 + i * 0.04, duration: 0.3 }}>
+                <Link href={n.href} onClick={() => setOpen(false)} className={`flex items-baseline justify-between border-b border-white/10 py-3.5 ${active(path, n.href) ? "text-gold-400" : "text-white"}`}>
+                  <span className="display text-[1.9rem]">{n.label}</span>
+                  <span className="text-sm text-fog">{n.hint}</span>
                 </Link>
               </motion.div>
             ))}
-            <Link href="/quote" onClick={() => setOpen(false)} className="btn btn-gold mt-auto w-full">Request a quote</Link>
-            <p className="data mt-6 text-center text-fog">{site.coords.lat} {site.coords.lon}</p>
+            <Link href="/quote" onClick={() => setOpen(false)} className="btn btn-gold mt-8 w-full">Request a quote</Link>
+            {site.phone && <a href={site.phoneHref} className="btn btn-ghost mt-3 w-full">Call {site.phone}</a>}
           </motion.nav>
         )}
       </AnimatePresence>

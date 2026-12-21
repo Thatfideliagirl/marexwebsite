@@ -9,7 +9,7 @@ export default function Careers() {
     <>
       <PageHero title="Join the crew" intro="Officers, ratings and offshore personnel. Your CV and certificates are stored privately and seen only by our recruitment team." />
       <section className="bg-mist py-20 lg:py-28">
-        <div className="mx-auto max-w-3xl px-6"><div className="rounded-[4px] bg-white p-6 sm:p-10"><SimpleForm kind="crew" /></div></div>
+        <div className="mx-auto max-w-3xl px-6"><div className="rounded-[4px] bg-paper p-6 sm:p-10"><SimpleForm kind="crew" /></div></div>
       </section>
     </>
   );

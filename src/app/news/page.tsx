@@ -8,7 +8,7 @@ export default function News() {
   return (
     <>
       <PageHero title="From the desk" intro="Company news, port notices and announcements." />
-      <section className="bg-white py-24 lg:py-32">
+      <section className="bg-paper py-24 lg:py-32">
         <div className="mx-auto max-w-2xl px-6 text-center">
           <h2 className="display-soft text-3xl">No dispatches yet.</h2>
           <p className="mt-4 text-slate">The first notice goes out soon. Leave your email and it comes to you.</p>

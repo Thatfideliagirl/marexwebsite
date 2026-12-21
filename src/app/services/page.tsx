@@ -11,9 +11,9 @@ export default function Services() {
   return (
     <>
       <PageHero title="Three lines of work" intro="Agency, crew and logistics. Open one for the full scope, or go straight to a quote." />
-      <section className="bg-white">
+      <section className="bg-paper">
         {lines.map((l) => (
-          <Link key={l.slug} href={`/services/${l.slug}`} className="group block transition-colors duration-300 odd:bg-white even:bg-mist hover:!bg-navy-950">
+          <Link key={l.slug} href={`/services/${l.slug}`} className="group block transition-colors duration-300 odd:bg-paper even:bg-mist hover:!bg-navy-950">
             <div className="mx-auto grid max-w-[1400px] items-center gap-6 px-6 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_14rem] lg:px-10 lg:py-20">
               <div>
                 <h2 className="display text-[clamp(2.4rem,5vw,4.6rem)] transition-colors group-hover:text-white">{l.title}</h2>

@@ -21,7 +21,7 @@ export default async function Line({ params }: PageProps<"/services/[slug]">) {
           {l.slug === "manning" && <Link href="/careers" className="btn btn-ghost">Apply as a seafarer</Link>}
         </div>
       </PageHero>
-      <section className="bg-white py-24 lg:py-32">
+      <section className="bg-paper py-24 lg:py-32">
         <div className="mx-auto grid max-w-[1400px] gap-12 px-6 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:px-10">
           <h2 className="display text-[clamp(1.8rem,3vw,2.6rem)]">What&apos;s covered</h2>
           <ul className="grid gap-x-10 sm:grid-cols-2">

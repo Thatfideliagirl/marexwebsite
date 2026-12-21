@@ -67,7 +67,7 @@ export function QuoteForm() {
             <div className="grid gap-3 sm:grid-cols-2">
               {SERVICES.map((s) => (
                 <button type="button" key={s.id} onClick={() => { setSvc(s.id); setStep(1); }}
-                  className={`group relative overflow-hidden rounded-[4px] border p-6 text-left transition hover:border-navy-900 ${svc === s.id ? "border-navy-900 bg-navy-900 text-white" : "border-ink/15 bg-white"}`}>
+                  className={`group relative overflow-hidden rounded-[4px] border p-6 text-left transition hover:border-navy-900 ${svc === s.id ? "border-navy-900 bg-navy-900 text-white" : "border-ink/15 bg-paper"}`}>
                   <Vessel kind={s.v} className="mb-6 h-10 w-auto opacity-80 transition-transform duration-500 group-hover:translate-x-2" />
                   <p className="display text-xl">{s.t}</p>
                   <p className={`mt-2 text-sm ${svc === s.id ? "text-fog" : "text-slate"}`}>{s.d}</p>

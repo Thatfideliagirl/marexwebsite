@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
-const base = "mt-2 w-full rounded-[3px] border border-ink/15 bg-white px-4 py-3.5 text-[15px] outline-none transition focus:border-navy-700 focus:ring-4 focus:ring-teal-400/25 user-invalid:border-red-600";
+const base = "mt-2 w-full rounded-[3px] border border-ink/15 bg-paper px-4 py-3.5 text-[15px] outline-none transition focus:border-navy-700 focus:ring-4 focus:ring-teal-400/25 user-invalid:border-red-600";
 export function Label({ children, label, opt }: { children: ReactNode; label: string; opt?: boolean }) {
   return <label className="block"><span className="text-sm font-medium text-ink">{label}{opt && <span className="font-normal text-slate"> (optional)</span>}</span>{children}</label>;
 }

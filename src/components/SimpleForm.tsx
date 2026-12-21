@@ -36,9 +36,9 @@ export function SimpleForm({ kind }: { kind: "contact" | "crew" }) {
         <Input label="Nationality" name="nationality" />
         <Input label="Available from" name="available" type="date" opt />
         <label className="block sm:col-span-2"><span className="text-sm font-medium">CV <span className="font-normal text-slate">(PDF or Word)</span></span>
-          <input type="file" name="cv" required accept=".pdf,.doc,.docx" className="mt-2 block w-full rounded-[3px] border border-dashed border-ink/25 bg-white p-4 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-2 file:text-white" /></label>
+          <input type="file" name="cv" required accept=".pdf,.doc,.docx" className="mt-2 block w-full rounded-[3px] border border-dashed border-ink/25 bg-paper p-4 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-2 file:text-white" /></label>
         <label className="block sm:col-span-2"><span className="text-sm font-medium">Certificates <span className="font-normal text-slate">(PDF or image, optional)</span></span>
-          <input type="file" name="certs" multiple accept=".pdf,.jpg,.jpeg,.png" className="mt-2 block w-full rounded-[3px] border border-dashed border-ink/25 bg-white p-4 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-2 file:text-white" /></label>
+          <input type="file" name="certs" multiple accept=".pdf,.jpg,.jpeg,.png" className="mt-2 block w-full rounded-[3px] border border-dashed border-ink/25 bg-paper p-4 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-2 file:text-white" /></label>
       </>)}
       {kind === "crew" && <p className="-mt-3 text-sm text-slate sm:col-span-2">CV and certificates together can be up to 4 MB.</p>}
       <label className="flex items-start gap-3 text-sm text-slate sm:col-span-2">

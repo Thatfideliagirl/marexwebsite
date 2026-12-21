@@ -13,7 +13,7 @@ export default function Fleet() {
       <section className="bg-mist py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1400px] gap-4 px-6 sm:grid-cols-2 lg:px-10">
           {resources.map((r) => (
-            <article key={r.code} className="group flex h-full flex-col justify-between gap-10 rounded-lg bg-white p-8 lg:p-10">
+            <article key={r.code} className="group flex h-full flex-col justify-between gap-10 rounded-lg bg-paper p-8 lg:p-10">
               <span className="data text-slate">{r.code}</span>
               <Vessel kind={r.icon} className="w-full text-navy-900 transition-transform duration-300 group-hover:translate-x-3" />
               <div className="flex flex-wrap items-end justify-between gap-4">

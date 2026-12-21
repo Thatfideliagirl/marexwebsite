@@ -8,7 +8,7 @@ export default function FaqPage() {
   return (
     <>
       <PageHero title="Straight answers" />
-      <section className="bg-white py-20 lg:py-28"><div className="mx-auto max-w-4xl px-6"><Faq /></div></section>
+      <section className="bg-paper py-20 lg:py-28"><div className="mx-auto max-w-4xl px-6"><Faq /></div></section>
     </>
   );
 }

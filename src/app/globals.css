@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
 /*
-  MAREX tokens. Quality line: "reads like a ship's chart and works one-handed on a quay."
-  Type: Saira at full width for display (a technical face; expanded, it reads like hull markings),
-  IBM Plex Sans for reading (drawn for engineering documentation), Plex Mono only for real data.
-  Contrast (calculated, WCAG 2.2): ink/white 18.2, slate/white 7.7, slate/mist 6.8, fog/navy-950 8.8,
-  navy-950 on gold 10.2, teal focus ring on navy 9.0.
+  MAREX tokens. Colours taken from the logo: navy #062343, teal #06a4ab, gold #e9bc45.
+  Type: Sora (geometric, wide, close to the logo's wordmark) for headings,
+  Plus Jakarta Sans for reading. Day and night themes swap the surface colours below.
 */
 @theme {
   --color-navy-950: #060f1c;
@@ -14,26 +12,43 @@
   --color-navy-700: #1a3b66;
   --color-teal-400: #3cc4bc;
   --color-gold-400: #e0b85c; /* the one accent: primary action and the voyage route */
-  --color-mist: #eef2f6;
+  --color-teal-500: #06a4ab;
+  --color-teal-700: #0b6474;
+  --color-brand: #062343;
+  --color-paper: #ffffff;
+  --color-mist: #eef3f6;
   --color-ink: #0b1626;
   --color-slate: #475467;
   --color-fog: #a3b1c2;
 
-  --font-display: "Saira Variable", "Arial Narrow", sans-serif;
-  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-display: "Sora Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* Night: the page surfaces go dark; navy sections go deeper. */
+:root[data-theme="night"] {
+  --color-paper: #0a1a2f;
+  --color-mist: #071425;
+  --color-ink: #e8eef5;
+  --color-slate: #a9b8c9;
+  color-scheme: dark;
+}
+
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ::selection { background: var(--color-gold-400); color: var(--color-navy-950); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 a, button, summary, label:has(input) { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-teal-400); outline-offset: 3px; border-radius: 4px; }
 
-.display { font-family: var(--font-display); font-stretch: 125%; font-weight: 700; letter-spacing: -0.01em; line-height: 0.95; text-transform: uppercase; }
-.display-soft { font-family: var(--font-display); font-stretch: 105%; font-weight: 400; letter-spacing: -0.005em; line-height: 1.12; }
+.display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+.display-soft { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+/* section label: tells you what the section is */
+.kicker { display: inline-flex; align-items: center; gap: .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--color-teal-700); }
+.kicker::before { content: ""; width: 28px; height: 2px; background: var(--color-gold-400); }
+.on-dark .kicker, :root[data-theme="night"] .kicker { color: var(--color-teal-400); }
 /* UI text: sentence case, no tracking */
 .label { font-size: 0.9rem; font-weight: 500; letter-spacing: 0; }
 /* real data only: coordinates, times, board characters */
@@ -46,6 +61,7 @@ a, button, summary, label:has(input) { cursor: pointer; }
 .btn-ghost { border: 1px solid rgb(255 255 255 / .35); color: #fff; }
 .btn-ghost:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
 .btn-dark { background: var(--color-navy-900); color: #fff; }
+:root[data-theme="night"] .btn-dark { background: var(--color-teal-500); color: var(--color-navy-950); }
 .btn-dark:hover { background: var(--color-navy-700); }
 .btn:disabled { opacity: .6; pointer-events: none; }
 
@@ -55,7 +71,19 @@ a, button, summary, label:has(input) { cursor: pointer; }
 .bob { animation: bob 6s ease-in-out infinite; transform-origin: 50% 100%; }
 .grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
 
+/* the hero ship sails across slowly and fades at the edges */
+@keyframes sail { 0% { transform: translateX(-12vw); opacity: 0 } 6% { opacity: 1 } 94% { opacity: 1 } 100% { transform: translateX(112vw); opacity: 0 } }
+.sail { animation: sail 140s linear infinite; animation-delay: -52s; }
+:root[data-theme="night"] .ship-lights { --win: #ffd98a; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
   html { scroll-behavior: auto; }
 }
+
+/* links and accents that sit on page surfaces stay readable at night */
+:root[data-theme="night"] .text-navy-700, :root[data-theme="night"] .text-navy-900 { color: var(--color-teal-400); }
+:root[data-theme="night"] .hover\:text-navy-700:hover { color: var(--color-teal-400); }
+
+/* homepage: one fixed backdrop whose colour follows the section in view */
+.scene-bg { position: fixed; inset: 0; z-index: -20; background: var(--scene, var(--color-paper)); transition: background-color .8s ease; }

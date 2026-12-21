@@ -18,7 +18,7 @@ export default function Contact() {
             {site.email && <div><dt className="font-semibold">Email</dt><dd className="mt-2 break-all"><a href={`mailto:${site.email}`} className="underline-offset-4 hover:underline">{site.email}</a></dd></div>}
             {site.instagram && <div><dt className="font-semibold">Instagram</dt><dd className="mt-2"><a href={site.instagram} target="_blank" rel="noopener" className="underline-offset-4 hover:underline">@marexshipping</a></dd></div>}
           </dl>
-          <div className="rounded-lg bg-white p-6 sm:p-10"><SimpleForm kind="contact" /></div>
+          <div className="rounded-lg bg-paper p-6 sm:p-10"><SimpleForm kind="contact" /></div>
         </div>
       </section>
     </>

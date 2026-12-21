@@ -13,7 +13,7 @@ export function Faq() {
       <div className="flex flex-wrap gap-2" role="tablist">
         {groups.map((x) => (
           <button key={x} role="tab" aria-selected={x === g} onClick={() => { setG(x); setOpen(0); }}
-            className={`label min-h-11 rounded-full px-5 transition ${x === g ? "bg-navy-900 text-white" : "border border-ink/15 text-slate hover:text-ink"}`}>{x}</button>
+            className={`label min-h-11 rounded-full px-5 transition ${x === g ? "bg-brand text-white" : "border border-ink/15 text-slate hover:text-ink"}`}>{x}</button>
         ))}
       </div>
       <div className="mt-8 border-t border-ink/12">
