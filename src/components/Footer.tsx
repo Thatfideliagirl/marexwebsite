@@ -25,8 +25,12 @@ export function Footer() {
             <p className="font-semibold text-white">Base</p>
             <address className="mt-4 text-sm not-italic leading-relaxed">{site.address}</address>
             <p className="data mt-3">{site.coords.lat} {site.coords.lon}</p>
-            {site.phone && <p className="mt-3 text-sm">{site.phone}</p>}
-            {site.email && <p className="text-sm">{site.email}</p>}
+            <ul className="mt-3 space-y-1 text-sm">
+              {site.phone && <li><a href={site.phoneHref} className="inline-flex min-h-9 items-center hover:text-white">{site.phone}</a></li>}
+              {site.whatsapp && <li><a href={site.whatsapp} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">WhatsApp</a></li>}
+              {site.email && <li><a href={`mailto:${site.email}`} className="inline-flex min-h-9 items-center break-all hover:text-white">{site.email}</a></li>}
+              {site.instagram && <li><a href={site.instagram} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">Instagram</a></li>}
+            </ul>
           </div>
         </div>
         <p aria-hidden className="display select-none text-center text-[21vw] leading-[0.8] text-white/[0.04] lg:text-[18vw]">MAREX</p>

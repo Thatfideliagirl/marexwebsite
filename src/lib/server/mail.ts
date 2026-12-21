@@ -1,0 +1,42 @@
+import "server-only";
+import { site } from "@/config/site";
+
+// Sends through Resend. Until MAREX's domain is verified in Resend, the sender must be
+// onboarding@resend.dev and Resend only delivers to the Resend account's own address,
+// so acknowledgements to the public will fail quietly; company notifications still arrive.
+const FROM = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
+export const NOTIFY_TO = process.env.NOTIFY_EMAIL || site.email || "";
+
+export function esc(s: unknown) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+export function shell(title: string, inner: string) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;background:#eef2f6;padding:24px">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden">
+    <div style="background:#0a1a2f;color:#ffffff;padding:20px 24px;font-weight:700;letter-spacing:2px">MAREX</div>
+    <div style="padding:24px;color:#0b1626;font-size:15px;line-height:1.6">
+      <h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>${inner}
+    </div>
+    <div style="padding:16px 24px;color:#475467;font-size:12px;border-top:1px solid #eef2f6">
+      ${esc(site.legalName)} · ${esc(site.address)}
+    </div>
+  </div></div>`;
+}
+
+export async function sendMail(opts: { to: string; subject: string; html: string; replyTo?: string }) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !opts.to) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
+    });
+    if (!r.ok) console.error("resend", r.status, await r.text().catch(() => ""));
+    return r.ok;
+  } catch (e) {
+    console.error("resend", e);
+    return false;
+  }
+}

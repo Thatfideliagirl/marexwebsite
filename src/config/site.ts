@@ -6,9 +6,11 @@ export const site = {
   description: "Ship agency, crew and marine logistics out of Port Harcourt, Nigeria.",
   address: "Km 10 Eleme-Akpajo Expressway, Port Harcourt, Rivers State, Nigeria",
   addressShort: "Km 10 Eleme-Akpajo Expressway",
-  phone: null as string | null,
-  whatsapp: null as string | null,
-  email: null as string | null,
+  phone: "+234 815 867 8204" as string | null,
+  phoneHref: "tel:+2348158678204",
+  whatsapp: "https://wa.me/2348158678204" as string | null,
+  email: "marexpershipping@gmail.com" as string | null,
+  instagram: "https://www.instagram.com/marexshipping" as string | null,
   coords: { lat: "04°49′N", lon: "007°03′E" },
 };
 

@@ -6,6 +6,7 @@ import "./globals.css";
 import { site } from "@/config/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { WhatsApp } from "@/components/WhatsApp";
 
 export const metadata: Metadata = {
   title: { default: `${site.brand} | Ship agency, crew and marine logistics`, template: `%s | ${site.brand}` },
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <WhatsApp />
       </body>
     </html>
   );
