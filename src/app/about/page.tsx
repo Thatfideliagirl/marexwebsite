@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import Link from "@/components/Link";
+import { PageHero } from "@/components/PageHero";
+import { site } from "@/config/site";
+
+export const metadata: Metadata = { title: "The Bridge", description: "About Marine Experts Shipping Company Ltd (MAREX)." };
+
+export default function About() {
+  return (
+    <>
+      <PageHero title="Who's on watch" intro={`${site.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
+      <section className="bg-white py-24 lg:py-36">
+        <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
+          <p className="display-soft max-w-5xl text-[clamp(1.7rem,3.4vw,3rem)]">Owners and operators were dealing with an agent, a manning office and a supplier for one port call. <span className="text-slate">MAREX puts all three behind one desk.</span></p>
+          <dl className="mt-20 grid max-w-5xl gap-10 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt className="font-semibold">Mission</dt><dd className="text-slate">To be supplied by MAREX.</dd>
+            <dt className="font-semibold">Vision</dt><dd className="text-slate">To be supplied by MAREX.</dd>
+            <dt className="font-semibold">Registrations and HSE</dt><dd className="text-slate">Licences, certifications and the HSE policy appear here once they have been verified.</dd>
+          </dl>
+        </div>
+      </section>
+      <section className="bg-navy-950 py-24 text-white lg:py-32">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-10 px-6 lg:px-10">
+          <div>
+            <h2 className="display text-[clamp(2.2rem,6vw,5.6rem)]">{site.coords.lat}<br />{site.coords.lon}</h2>
+            <p className="mt-6 max-w-sm text-fog">{site.address}</p>
+          </div>
+          <Link href="/contact" className="btn btn-ghost">Contact us</Link>
+        </div>
+      </section>
+    </>
+  );
+}
