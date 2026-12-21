@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { PageHero } from "@/components/PageHero";
-import { site } from "@/config/site";
+import { getContact } from "@/lib/content";
+import { site as brand } from "@/config/site";
 
 export const metadata: Metadata = { title: "The Bridge", description: "About Marine Experts Shipping Company Ltd (MAREX)." };
 
-export default function About() {
+export default async function About() {
+  const site = await getContact();
   return (
     <>
-      <PageHero title="About MAREX" intro={`${site.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
+      <PageHero title="About MAREX" intro={`${brand.legalName}, trading as MAREX. Ship agency, crew and marine logistics from Port Harcourt.`} />
       <section className="bg-paper py-24 lg:py-36">
         <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
           <p className="display-soft max-w-5xl text-[clamp(1.7rem,3.4vw,3rem)]">Owners and operators were dealing with an agent, a manning office and a supplier for one port call. <span className="text-slate">MAREX puts all three behind one desk.</span></p>

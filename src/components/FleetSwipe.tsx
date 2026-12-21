@@ -3,7 +3,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "@/components/Link";
 import { useRef, useState } from "react";
 
-type Item = { img: StaticImageData; t: string; d: string };
+type Item = { img: StaticImageData | string; t: string; d: string };
 
 // Swipe (or use the arrows) through the vessels. Cards snap into place.
 export function FleetSwipe({ items }: { items: Item[] }) {
@@ -20,7 +20,7 @@ export function FleetSwipe({ items }: { items: Item[] }) {
         {items.map((v) => (
           <article key={v.t} className="group w-[82vw] max-w-[520px] shrink-0 snap-start overflow-hidden rounded-3xl bg-paper shadow-sm ring-1 ring-ink/8 sm:w-[460px] lg:w-[520px]">
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image src={v.img} alt={v.t} fill sizes="(min-width:640px) 520px, 82vw" placeholder="blur" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
+              <Image src={v.img} alt={v.t} fill sizes="(min-width:640px) 520px, 82vw" placeholder={typeof v.img === "string" ? "empty" : "blur"} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
             </div>
             <div className="p-6">
               <h3 className="display text-xl">{v.t}</h3>

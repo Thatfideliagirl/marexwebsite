@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { faqs } from "@/config/site";
+import type { PublicFaq } from "@/lib/content";
 
-export function Faq() {
+export function Faq({ items: faqs }: { items: PublicFaq[] }) {
   const groups = Array.from(new Set(faqs.map((f) => f.group)));
   const [g, setG] = useState(groups[0]);
   const [open, setOpen] = useState<number | null>(0);

@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   cacheComponents: !preview,
   partialPrefetching: !preview,
   ...(preview ? { output: "export" as const, trailingSlash: false, images: { unoptimized: true } } : {}),
+  images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

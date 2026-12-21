@@ -23,3 +23,10 @@ export async function POST(req: Request) {
     "<p>We'll email port notices and company news from MAREX in Port Harcourt. Not often, and only when it's useful.</p>") });
   return NextResponse.json({ ok: true });
 }
+
+// One-click unsubscribe from the link at the bottom of news emails.
+export async function GET(req: Request) {
+  const token = new URL(req.url).searchParams.get("unsubscribe") ?? "";
+  if (/^[0-9a-f-]{36}$/i.test(token)) await db()?.from("subscribers").update({ status: "unsubscribed" }).eq("unsubscribe_token", token);
+  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><title>Unsubscribed</title><body style="font-family:system-ui;background:#062343;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><div style="text-align:center;padding:24px"><h1 style="font-size:24px">You're unsubscribed.</h1><p style="opacity:.75">You won't get MAREX news emails any more.</p><p><a href="/" style="color:#e0b85c">Back to the website</a></p></div>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+}

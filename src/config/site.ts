@@ -55,7 +55,7 @@ export const faqs = [
   { group: "Shipowners & operators", q: "Do you work offshore?", a: "Offshore logistics and manpower sit inside our logistics and crew lines. Tell us the scope and we will confirm what we can support." },
   { group: "Seafarers", q: "How do I apply?", a: "Use the crew application. Add your rank and sea time, then upload your CV and certificates in one go." },
   { group: "Seafarers", q: "Who sees my documents?", a: "Only authorised recruitment staff. Files are stored privately and are never public. We ask for your consent before you submit." },
-  { group: "Partners", q: "Can we supply or partner with you?", a: "Yes. Send a note through Hail Us with what you offer and where you operate." },
+  { group: "Partners", q: "Can we supply or partner with you?", a: "Yes. Send us a message on the Contact page with what you offer and where you operate." },
 ];
 
 export const resources = [

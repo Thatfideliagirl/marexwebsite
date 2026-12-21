@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "@/components/Link";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
-import { defaultFleet } from "@/config/fleet";
+import { getPublicFleet } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Fleet & marine resources", description: "Offshore supply vessels, crew boats and harbour tugs arranged by MAREX in Port Harcourt for charter, crew transfer and project support." };
 
-export default function Fleet() {
-  const fleet = defaultFleet;
+export default async function Fleet() {
+  const fleet = await getPublicFleet();
   return (
     <>
       <PageHero title="Fleet &amp; marine resources" intro="Vessels we can arrange for charter, crew transfer and project support. Tell us the job and we'll match the vessel; full particulars on request." />

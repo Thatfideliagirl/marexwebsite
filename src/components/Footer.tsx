@@ -1,16 +1,17 @@
 import Link from "@/components/Link";
-import { site, nav, lines } from "@/config/site";
+import { site as brand, nav, lines } from "@/config/site";
+import type { Contact } from "@/lib/content";
 import { Newsletter } from "./Newsletter";
 import Image from "next/image";
 import lockup from "../../public/brand/marex-logo-light.png";
 
-export function Footer() {
+export function Footer({ contact: site }: { contact: Contact }) {
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-fog">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10">
         <div className="grid gap-12 py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)]">
           <div>
-            <Image src={lockup} alt={`MAREX, ${site.legalName}`} className="mb-10 h-auto w-64" sizes="256px" />
+            <Image src={lockup} alt={`MAREX, ${brand.legalName}`} className="mb-10 h-auto w-64" sizes="256px" />
             <p className="display-soft max-w-sm text-2xl text-white">Port notices and company news, by email.</p>
             <div className="mt-6"><Newsletter dark /></div>
           </div>
@@ -32,12 +33,14 @@ export function Footer() {
               {site.whatsapp && <li><a href={site.whatsapp} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">WhatsApp</a></li>}
               {site.email && <li><a href={`mailto:${site.email}`} className="inline-flex min-h-9 items-center break-all hover:text-white">{site.email}</a></li>}
               {site.instagram && <li><a href={site.instagram} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">Instagram</a></li>}
+              {site.linkedin && <li><a href={site.linkedin} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">LinkedIn</a></li>}
+              {site.facebook && <li><a href={site.facebook} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center hover:text-white">Facebook</a></li>}
             </ul>
           </div>
         </div>
         <p aria-hidden className="display select-none text-center text-[21vw] leading-[0.8] text-white/[0.04] lg:text-[18vw]">MAREX</p>
         <div className="flex flex-wrap items-center justify-between gap-4 py-6 pr-20 text-sm">
-          <p>© 2026 {site.legalName}</p>
+          <p>© 2026 {brand.legalName}</p>
           <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">Privacy notice</Link>
         </div>
       </div>

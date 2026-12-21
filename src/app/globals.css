@@ -102,3 +102,26 @@ a, button, summary, label:has(input) { cursor: pointer; }
   .hero-poster { background-image: url(/media/hero-day-m.jpg); }
   :root[data-theme="night"] .hero-poster { background-image: url(/media/hero-night-m.jpg); }
 }
+
+/* ---------- Admin: always the light workspace, whatever the site theme ---------- */
+.admin {
+  --color-paper: #ffffff; --color-mist: #f3f6f9; --color-ink: #0b1626; --color-slate: #5b6878;
+  color-scheme: light; background: #f3f6f9; color: var(--color-ink); font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.admin h1, .admin h2, .admin h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+.admin .card { background: #fff; border: 1px solid #e3e9ef; border-radius: 18px; box-shadow: 0 1px 2px rgb(6 35 67 / .04); }
+.admin .inp { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid #d6dee7; background: #fff; padding: .6rem .85rem; font-size: .95rem; transition: border-color .15s, box-shadow .15s; }
+.admin textarea.inp { min-height: 120px; line-height: 1.55; }
+.admin .inp:focus { outline: none; border-color: var(--color-teal-500); box-shadow: 0 0 0 3px rgb(6 164 171 / .16); }
+.admin .lbl { display: block; font-size: .8rem; font-weight: 600; color: #3b4757; margin-bottom: .4rem; }
+.admin .abtn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: 0 1.1rem; border-radius: 999px; font-weight: 600; font-size: .9rem; transition: background-color .15s, border-color .15s, color .15s; white-space: nowrap; }
+.admin .abtn-primary { background: var(--color-brand); color: #fff; }
+.admin .abtn-primary:hover { background: #0c3561; }
+.admin .abtn-line { border: 1px solid #d6dee7; background: #fff; color: var(--color-ink); }
+.admin .abtn-line:hover { border-color: #9fb0c2; }
+.admin .abtn-danger { color: #b42318; }
+.admin .abtn-danger:hover { background: #fef3f2; }
+.admin .abtn:disabled { opacity: .55; pointer-events: none; }
+.admin .row-link { transition: background-color .12s; }
+.admin .row-link:hover { background: #f6f9fb; }
+.admin main .grid > * { min-width: 0; }

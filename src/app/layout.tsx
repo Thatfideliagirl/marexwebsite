@@ -4,9 +4,6 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import { site } from "@/config/site";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { WhatsApp } from "@/components/WhatsApp";
 
 const url = process.env.NEXT_PUBLIC_SITE_URL || "https://marexwebsite.vercel.app";
 const title = "MAREX | Shipping Agency, Manning & Marine Logistics in Port Harcourt";
@@ -43,10 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsApp />
+        {children}
       </body>
     </html>
   );

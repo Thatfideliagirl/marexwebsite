@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { SimpleForm } from "@/components/SimpleForm";
-import { site } from "@/config/site";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Hail Us", description: "Contact MAREX in Port Harcourt." };
 
-export default function Contact() {
+export default async function Contact() {
+  const site = await getContact();
   return (
     <>
       <PageHero title="Contact us" intro="General questions, partnerships or press. For prices, the quote form is quicker." />

@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { site } from "@/config/site";
+import type { Contact } from "@/lib/content";
 
-const wa = (text: string) => `${site.whatsapp}?text=${encodeURIComponent(text)}`;
-const OPTIONS = [
+const options = (base: string) => { const wa = (text: string) => `${base}?text=${encodeURIComponent(text)}`; return [
   { label: "Get a quote", sub: "Agency, crew or logistics", href: wa("Hello MAREX, I'd like a quote. Vessel: ___ Port: ___ Date: ___") },
   { label: "Port call or agency", sub: "A vessel is coming in", href: wa("Hello MAREX, I have a vessel calling at Port Harcourt and need agency support.") },
   { label: "Apply as crew", sub: "Seafarers and offshore staff", href: wa("Hello MAREX, I'm a seafarer and would like to apply. My rank is ___") },
   { label: "Ask a question", sub: "Anything else", href: wa("Hello MAREX, I have a question: ") },
-];
+]; };
 
-export function WhatsApp() {
+export function WhatsApp({ contact: site }: { contact: Contact }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -21,6 +20,7 @@ export function WhatsApp() {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
   }, [open]);
   if (!site.whatsapp) return null;
+  const OPTIONS = options(site.whatsapp);
   return (
     <div ref={box} className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
       <AnimatePresence>

@@ -3,13 +3,14 @@ import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { nav, site } from "@/config/site";
+import { nav } from "@/config/site";
+import type { Contact } from "@/lib/content";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const active = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
-export function Header() {
+export function Header({ contact }: { contact: Contact }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -21,6 +22,11 @@ export function Header() {
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${(solid || path === "/quote") && !open ? "bg-brand/95 shadow-[0_1px_0_rgba(255,255,255,.08)] backdrop-blur-md" : ""}`}>
+      {contact.announcement && !open && (
+        <div className="bg-gold-400 px-5 py-2 text-center text-[0.85rem] font-semibold text-navy-950">
+          {contact.announcementLink ? <Link href={contact.announcementLink} className="underline-offset-4 hover:underline">{contact.announcement} <span aria-hidden>→</span></Link> : contact.announcement}
+        </div>
+      )}
       <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-6 px-5 lg:px-10">
         <Link href="/" aria-label="MAREX home" onClick={() => setOpen(false)} className="relative z-10"><Logo /></Link>
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
@@ -61,7 +67,7 @@ export function Header() {
               </motion.div>
             ))}
             <Link href="/quote" onClick={() => setOpen(false)} className="btn btn-gold mt-8 w-full">Request a quote</Link>
-            {site.phone && <a href={site.phoneHref} className="btn btn-ghost mt-3 w-full">Call {site.phone}</a>}
+            {contact.phone && <a href={contact.phoneHref} className="btn btn-ghost mt-3 w-full">Call {contact.phone}</a>}
           </motion.nav>
         )}
       </AnimatePresence>

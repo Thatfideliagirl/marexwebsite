@@ -1,0 +1,234 @@
+"use server";
+import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { db } from "@/lib/server/supabase";
+import { requireAdmin, logActivity, authClient, DEMO, type Admin } from "@/lib/server/session";
+import { sendMail, shell, esc } from "@/lib/server/mail";
+
+// Every admin change goes through here: checks the person is signed in, writes with the
+// server key, records who did it, and refreshes the public pages that show it.
+
+export type Result = { ok: boolean; message: string; link?: string };
+const s = (f: FormData, k: string, n = 4000) => String(f.get(k) ?? "").trim().slice(0, n);
+
+async function guard(ownerOnly = false): Promise<{ me: Admin; supa: NonNullable<ReturnType<typeof db>> } | Result> {
+  let me: Admin;
+  try { me = await requireAdmin(ownerOnly); } catch (e) { return { ok: false, message: (e as Error).message }; }
+  if (DEMO) return { ok: true, message: "Saved (demo preview, nothing stored)." };
+  const supa = db();
+  if (!supa) return { ok: false, message: "The database is not connected." };
+  return { me, supa };
+}
+const done = (message = "Saved."): Result => { refresh(); return { ok: true, message }; };
+
+async function upload(supa: NonNullable<ReturnType<typeof db>>, file: File | null, folder: string) {
+  if (!file || !file.size) return null;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Photos must be JPG, PNG or WebP.");
+  if (file.size > 4 * 1024 * 1024) throw new Error("Photos must be under 4 MB.");
+  const path = `${folder}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_").slice(-60)}`;
+  const { error } = await supa.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) throw new Error("Photo upload failed.");
+  return supa.storage.from("media").getPublicUrl(path).data.publicUrl;
+}
+
+// ---------- enquiries and applications ----------
+export async function updateEnquiry(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id"), status = s(f, "status"), notes = s(f, "notes");
+  const { data, error } = await g.supa.from("enquiries").update({ status, admin_notes: notes || null }).eq("id", id).select("name,ref").single();
+  if (error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, "Updated an enquiry", `${data.name} · ${data.ref} · ${status.replace("_", " ")}`);
+  return done();
+}
+
+// ---------- news ----------
+export async function saveNews(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id"), title = s(f, "title", 200);
+  if (!title) return { ok: false, message: "Add a title." };
+  let cover: string | null = s(f, "cover_url") || null;
+  try { cover = (await upload(g.supa, f.get("cover") as File | null, "news")) ?? cover; } catch (e) { return { ok: false, message: (e as Error).message }; }
+  const days = s(f, "display_days");
+  const row = {
+    title, summary: s(f, "summary", 400) || null, body: s(f, "body", 20000), cover_url: f.get("remove_cover") ? null : cover,
+    published: f.get("published") === "on", pinned: f.get("pinned") === "on",
+    publish_at: s(f, "publish_at") ? new Date(s(f, "publish_at")).toISOString() : new Date().toISOString(),
+    display_days: days && days !== "0" ? Math.max(1, parseInt(days, 10) || 1) : null,
+    notify_subscribers: f.get("notify") === "on", updated_at: new Date().toISOString(),
+  };
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) + (id ? "" : `-${Date.now().toString(36).slice(-4)}`);
+  const res = id ? await g.supa.from("news").update(row).eq("id", id).select("*").single() : await g.supa.from("news").insert({ ...row, slug }).select("*").single();
+  if (res.error) return { ok: false, message: "Could not save the post." };
+  await logActivity(g.me, id ? "Edited news" : row.published ? "Published news" : "Saved a news draft", title);
+  let extra = "";
+  if (row.notify_subscribers && row.published && !res.data.notified_at && +new Date(row.publish_at) <= Date.now()) {
+    const sent = await emailSubscribers(g.supa, res.data);
+    if (sent) { await g.supa.from("news").update({ notified_at: new Date().toISOString() }).eq("id", res.data.id); await logActivity(g.me, "Emailed subscribers", `${sent} subscribers · ${title}`); extra = ` Emailed ${sent} subscribers.`; }
+  }
+  updateTag("news");
+  refresh();
+  return { ok: true, message: `Saved.${extra}` };
+}
+
+async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { title: string; summary: string | null; slug: string; cover_url: string | null }) {
+  const key = process.env.RESEND_API_KEY; if (!key) return 0;
+  const { data } = await supa.from("subscribers").select("email,unsubscribe_token").eq("status", "active");
+  if (!data?.length) return 0;
+  const host = (await headers()).get("host"); const base = process.env.NEXT_PUBLIC_SITE_URL || `https://${host}`;
+  const from = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
+  let sent = 0;
+  for (let i = 0; i < data.length; i += 100) {
+    const batch = data.slice(i, i + 100).map((r) => ({
+      from, to: [r.email], subject: n.title,
+      html: shell(n.title, `${n.cover_url ? `<img src="${esc(n.cover_url.startsWith("http") ? n.cover_url : base + n.cover_url)}" alt="" style="width:100%;border-radius:6px;margin-bottom:16px">` : ""}<p>${esc(n.summary ?? "")}</p><p><a href="${base}/news" style="color:#0b6474;font-weight:bold">Read on the MAREX website</a></p><p style="font-size:12px;color:#475467">Don't want these? <a href="${base}/api/subscribe?unsubscribe=${r.unsubscribe_token}" style="color:#475467">Unsubscribe</a>.</p>`),
+    }));
+    const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });
+    if (r.ok) sent += batch.length; else console.error("resend batch", r.status, await r.text().catch(() => ""));
+  }
+  return sent;
+}
+
+export async function deleteNews(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const { data } = await g.supa.from("news").delete().eq("id", s(f, "id")).select("title").single();
+  await logActivity(g.me, "Deleted news", data?.title ?? "");
+  updateTag("news"); redirect("/admin/news");
+}
+
+// ---------- FAQs ----------
+export async function saveFaq(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id"), question = s(f, "question", 300), answer = s(f, "answer", 3000);
+  if (!question || !answer) return { ok: false, message: "Add a question and an answer." };
+  const row = { grp: s(f, "grp", 80) || "Shipowners & operators", question, answer, published: f.get("published") === "on" };
+  const res = id && !id.startsWith("d") ? await g.supa.from("faqs").update(row).eq("id", id) : await g.supa.from("faqs").insert({ ...row, sort: Number(s(f, "sort")) || 999 });
+  if (res.error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, id ? "Edited an FAQ" : "Added an FAQ", question);
+  updateTag("faqs"); return done();
+}
+export async function faqOp(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const op = s(f, "op"), id = s(f, "id");
+  const { data: all } = await g.supa.from("faqs").select("id,sort,question,published").order("sort");
+  const list = all ?? []; const i = list.findIndex((x) => x.id === id); if (i < 0) return;
+  if (op === "delete") { await g.supa.from("faqs").delete().eq("id", id); await logActivity(g.me, "Deleted an FAQ", list[i].question); }
+  if (op === "toggle") { await g.supa.from("faqs").update({ published: !list[i].published }).eq("id", id); await logActivity(g.me, list[i].published ? "Hid an FAQ" : "Showed an FAQ", list[i].question); }
+  if (op === "up" || op === "down") {
+    const j = op === "up" ? i - 1 : i + 1; if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    await Promise.all(list.map((x, k) => g.supa.from("faqs").update({ sort: k }).eq("id", x.id)));
+  }
+  updateTag("faqs"); refresh();
+}
+export async function importFaqs() {
+  const g = await guard(); if ("ok" in g) return;
+  const { faqs } = await import("@/config/site");
+  await g.supa.from("faqs").insert(faqs.map((x, i) => ({ grp: x.group, question: x.q, answer: x.a, sort: i })));
+  await logActivity(g.me, "Started editing FAQs", `${faqs.length} questions`); updateTag("faqs"); refresh();
+}
+
+// ---------- fleet ----------
+export async function saveFleet(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id"), name = s(f, "name", 120);
+  if (!name) return { ok: false, message: "Add a name." };
+  let image: string | null = s(f, "image_url") || null;
+  try { image = (await upload(g.supa, f.get("photo") as File | null, "fleet")) ?? image; } catch (e) { return { ok: false, message: (e as Error).message }; }
+  const row = { name, type: s(f, "type", 60) || null, summary: s(f, "summary", 400) || null, uses: s(f, "uses").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8), image_url: image, published: f.get("published") === "on" };
+  const isNew = !id || !/^[0-9a-f-]{36}$/.test(id);
+  const res = isNew ? await g.supa.from("fleet").insert({ ...row, sort: Number(s(f, "sort")) || 99 }) : await g.supa.from("fleet").update(row).eq("id", id);
+  if (res.error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, f.get("photo") && (f.get("photo") as File).size ? "Changed a fleet photo" : isNew ? "Added a vessel" : "Edited the fleet", name);
+  updateTag("fleet"); return done();
+}
+export async function fleetOp(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const op = s(f, "op"), id = s(f, "id");
+  if (op === "import") {
+    const { fleetDefaults } = await import("@/lib/server/admin-data");
+    await g.supa.from("fleet").insert(fleetDefaults.map((r) => ({ name: r.name, type: r.type, summary: r.summary, uses: r.uses, image_url: r.image_url, sort: r.sort, published: r.published })));
+    await logActivity(g.me, "Started editing the fleet");
+  }
+  if (op === "delete") { const { data } = await g.supa.from("fleet").delete().eq("id", id).select("name").single(); await logActivity(g.me, "Removed a vessel", data?.name ?? ""); }
+  updateTag("fleet"); refresh();
+}
+
+// ---------- subscribers ----------
+export async function subscriberOp(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const id = s(f, "id"), op = s(f, "op");
+  if (op === "delete") { const { data } = await g.supa.from("subscribers").delete().eq("id", id).select("email").single(); await logActivity(g.me, "Removed a subscriber", data?.email ?? ""); }
+  else { const { data } = await g.supa.from("subscribers").update({ status: op === "resubscribe" ? "active" : "unsubscribed" }).eq("id", id).select("email").single(); await logActivity(g.me, op === "resubscribe" ? "Resubscribed" : "Unsubscribed", data?.email ?? ""); }
+  refresh();
+}
+
+// ---------- settings ----------
+export async function saveSettings(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const keys = ["phone", "whatsapp", "email", "notify_email", "instagram", "facebook", "linkedin", "address", "hours", "announcement", "announcement_link"];
+  const rows = keys.map((key) => ({ key, value: key === "whatsapp" ? s(f, key).replace(/\D/g, "") : s(f, key, 500), updated_at: new Date().toISOString() }));
+  const { error } = await g.supa.from("site_settings").upsert(rows);
+  if (error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, "Updated site settings");
+  updateTag("settings"); return done("Saved. The website shows the new details now.");
+}
+
+// ---------- team (owners only) ----------
+async function origin() { const h = await headers(); return process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`; }
+
+export async function inviteMember(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(true); if ("ok" in g) return g;
+  const email = s(f, "email", 254).toLowerCase(), name = s(f, "name", 120), title = s(f, "title", 120);
+  const role = s(f, "role") === "owner" ? "owner" : "editor";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) return { ok: false, message: "Add a name and a valid email." };
+  const redirectTo = `${await origin()}/admin/welcome`;
+  let { data, error } = await g.supa.auth.admin.generateLink({ type: "invite", email, options: { redirectTo } });
+  if (error && /already|registered|exists/i.test(error.message)) ({ data, error } = await g.supa.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo } }));
+  if (error || !data?.user) return { ok: false, message: error?.message ?? "Could not create the account." };
+  await g.supa.from("admins").upsert({ user_id: data.user.id, role, name, title, email });
+  const link = data.properties.action_link;
+  const mailed = await sendMail({ to: email, subject: "You've been added to the MAREX website admin", html: shell(`Welcome, ${name}`, `<p>${esc(g.me.name)} added you to the MAREX website admin as ${role === "owner" ? "an Owner" : "an Editor"}.</p><p><a href="${link}" style="display:inline-block;background:#062343;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Set your password</a></p><p style="font-size:12px;color:#475467">This link works once and expires in 24 hours.</p>`) });
+  await logActivity(g.me, "Invited a teammate", `${name} · ${role === "owner" ? "Owner" : "Editor"}`);
+  refresh();
+  return { ok: true, message: mailed ? `Invite emailed to ${email}. You can also send them this link:` : `Account created. Send ${name} this one-time link (WhatsApp or email):`, link };
+}
+export async function memberOp(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(true); if ("ok" in g) return g;
+  const id = s(f, "id"), op = s(f, "op");
+  const { data: m } = await g.supa.from("admins").select("name,email,role").eq("user_id", id).single();
+  if (!m) return { ok: false, message: "Not found." };
+  const { count } = await g.supa.from("admins").select("user_id", { count: "exact", head: true }).eq("role", "owner");
+  const lastOwner = m.role === "owner" && (count ?? 0) <= 1;
+  if (op === "save") {
+    const role = s(f, "role") === "owner" ? "owner" : "editor";
+    if (lastOwner && role !== "owner") return { ok: false, message: "Keep at least one owner." };
+    await g.supa.from("admins").update({ role, name: s(f, "name", 120) || m.name, title: s(f, "title", 120) }).eq("user_id", id);
+    await logActivity(g.me, "Updated a teammate", `${s(f, "name") || m.name} · ${role === "owner" ? "Owner" : "Editor"}`);
+    return done();
+  }
+  if (op === "reset") {
+    const { data, error } = await g.supa.auth.admin.generateLink({ type: "recovery", email: m.email, options: { redirectTo: `${await origin()}/admin/welcome` } });
+    if (error) return { ok: false, message: error.message };
+    await logActivity(g.me, "Made a password reset link", m.name ?? m.email);
+    return { ok: true, message: `One-time password link for ${m.name}:`, link: data.properties.action_link };
+  }
+  if (op === "remove") {
+    if (id === g.me.id) return { ok: false, message: "You can't remove yourself." };
+    if (lastOwner) return { ok: false, message: "Keep at least one owner." };
+    await g.supa.from("admins").delete().eq("user_id", id);
+    await g.supa.auth.admin.deleteUser(id);
+    await logActivity(g.me, "Removed a teammate", m.name ?? m.email);
+    return done("Removed. They can no longer sign in.");
+  }
+  return { ok: false, message: "Unknown action." };
+}
+
+// ---------- session ----------
+export async function noteSignIn() {
+  try { const me = await requireAdmin(); await logActivity(me, "Signed in"); } catch {}
+}
+export async function signOut() {
+  if (!DEMO) { try { const me = await requireAdmin(); await logActivity(me, "Signed out"); } catch {} await (await authClient()).auth.signOut(); }
+  redirect("/admin/login");
+}

@@ -1,26 +1,19 @@
 import Image from "next/image";
 import Link from "@/components/Link";
-import { site } from "@/config/site";
+import { getContact, getPublicFaqs, getPublicFleet } from "@/lib/content";
 import { Hero } from "@/components/Hero";
 import { Voyage } from "@/components/Voyage";
 import { Steps } from "@/components/Steps";
 import { Faq } from "@/components/Faq";
 import { Scenes } from "@/components/Scenes";
-import team from "../../public/photos/about-team.jpg";
-import osv from "../../public/photos/fleet-osv.jpg";
-import crewboat from "../../public/photos/fleet-crewboat.jpg";
-import tug from "../../public/photos/fleet-tug.jpg";
+import team from "../../../public/photos/about-team.jpg";
 import { Reveal } from "@/components/Reveal";
 import { FleetSwipe } from "@/components/FleetSwipe";
 
-const FLEET = [
-  { img: osv, t: "Offshore supply vessels", d: "Deck cargo, fuel, water and stores to offshore sites." },
-  { img: crewboat, t: "Crew boats", d: "Fast crew transfers between shore and offshore." },
-  { img: tug, t: "Harbour tugs", d: "Berthing, towing and harbour assistance." },
-];
 
 
-export default function Home() {
+export default async function Home() {
+  const [site, faqs, fleet] = await Promise.all([getContact(), getPublicFaqs(), getPublicFleet()]);
   return (
     <>
       <Scenes />
@@ -77,7 +70,7 @@ export default function Home() {
             </div>
             
           </div>
-          <div className="mt-12"><FleetSwipe items={FLEET} /></div>
+          <div className="mt-12"><FleetSwipe items={fleet.map((f) => ({ img: f.img, t: f.name, d: f.summary }))} /></div>
         </div>
       </section>
 
@@ -90,7 +83,7 @@ export default function Home() {
             <p className="mt-6 max-w-sm text-slate">Shipowner, seafarer or partner: whoever you are, your answers are here.</p>
             <Link href="/faq" className="btn btn-ghost mt-8">See all questions</Link>
           </div>
-          <Faq />
+          <Faq items={faqs} />
         </div>
       </section>
 
