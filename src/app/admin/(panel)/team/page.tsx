@@ -4,7 +4,8 @@ import { requireAdmin } from "@/lib/server/session";
 import { getTeam, getActivity } from "@/lib/server/admin-data";
 import { PageHead, Card, Pill, Avatar, ago, fmtDate, fmtTime, clock } from "../../_ui/ui";
 import { Icon } from "../../_ui/icons";
-import { ActionForm, Submit } from "../../_ui/forms";
+import { ActionForm, Submit, CopyLink } from "../../_ui/forms";
+import { headers } from "next/headers";
 import { inviteMember, memberOp } from "../../actions";
 
 export const metadata: Metadata = { title: "Team" };
@@ -15,6 +16,8 @@ export default async function Team({ searchParams }: PageProps<"/admin/team">) {
   const who = typeof sp.who === "string" ? sp.who : undefined;
   const [team, activity] = await Promise.all([getTeam(), getActivity(80, who)]);
   const now = clock();
+  const h = await headers();
+  const signIn = `${process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`}/admin`;
   const byDay = new Map<string, typeof activity>();
   for (const a of activity) { const k = fmtDate(a.created_at, true); (byDay.get(k) ?? byDay.set(k, []).get(k)!).push(a); }
   return (
@@ -59,6 +62,11 @@ export default async function Team({ searchParams }: PageProps<"/admin/team">) {
           </div>
         </Card>
 
+        <div className="grid content-start gap-4">
+        <Card title="Team sign-in link">
+          <p className="mb-3 text-sm text-slate">Everyone signs in here, every time, with their email and password. Share it with new teammates.</p>
+          <CopyLink value={signIn} />
+        </Card>
         <Card title="Add someone">
           <ActionForm action={inviteMember} className="grid gap-4">
             <div><label className="lbl" htmlFor="iname">Full name</label><input id="iname" name="name" required className="inp" /></div>
@@ -70,9 +78,10 @@ export default async function Team({ searchParams }: PageProps<"/admin/team">) {
                   <span className="block rounded-xl border border-[#dfe6ed] p-3 transition peer-checked:border-brand peer-checked:ring-1 peer-checked:ring-brand"><span className="block text-sm font-semibold">{l}</span><span className="text-xs text-slate">{d}</span></span></label>))}</div>
             </fieldset>
             <Submit>Send invite</Submit>
-            <p className="text-xs text-slate">They get a one-time link to set their own password. You never need to know it.</p>
+            <p className="text-xs text-slate">They get a one-time link to set their own password (it works once, for 24 hours). After that they sign in with the link above.</p>
           </ActionForm>
         </Card>
+        </div>
       </div>
 
       <section id="activity" className="mt-4 scroll-mt-6">

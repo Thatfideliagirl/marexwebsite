@@ -51,3 +51,13 @@ export function PhotoPick({ name, current, label = "Change photo", aspect = "asp
 export function Confirm({ children, message, className, name, value, formAction }: { children: ReactNode; message: string; className?: string; name?: string; value?: string; formAction?: (f: FormData) => Promise<void> }) {
   return <button type="submit" className={className} name={name} value={value} formAction={formAction} onClick={(e) => { if (!confirm(message)) e.preventDefault(); }}>{children}</button>;
 }
+
+export function CopyLink({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex items-center gap-2">
+      <input readOnly value={value} className="inp !min-h-10 flex-1 font-semibold" onFocus={(e) => e.currentTarget.select()} />
+      <button type="button" className="abtn abtn-primary !min-h-10" onClick={() => { navigator.clipboard.writeText(value); setCopied(true); }}>{copied ? "Copied" : "Copy"}</button>
+    </div>
+  );
+}
