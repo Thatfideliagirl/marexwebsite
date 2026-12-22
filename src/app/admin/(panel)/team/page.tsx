@@ -48,7 +48,7 @@ export default async function Team({ searchParams }: PageProps<"/admin/team">) {
                         <Submit name="op" value="save">Save</Submit>
                         <Submit name="op" value="reset" className="abtn abtn-line">New sign-in link</Submit>
                         <Link href={`/admin/team?who=${m.user_id}#activity`} className="abtn abtn-line">See activity</Link>
-                        {m.user_id !== me.id && <Submit name="op" value="remove" className="abtn abtn-danger ml-auto">Remove access</Submit>}
+                        {m.user_id !== me.id && <Submit name="op" value="remove" className="abtn abtn-danger ml-auto">Remove access and delete login</Submit>}
                       </div>
                     </ActionForm>
                   </div>

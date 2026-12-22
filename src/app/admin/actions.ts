@@ -186,7 +186,8 @@ export async function inviteMember(_: Result | null, f: FormData): Promise<Resul
   let { data, error } = await g.supa.auth.admin.generateLink({ type: "invite", email, options: { redirectTo } });
   if (error && /already|registered|exists/i.test(error.message)) ({ data, error } = await g.supa.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo } }));
   if (error || !data?.user) return { ok: false, message: error?.message ?? "Could not create the account." };
-  await g.supa.from("admins").upsert({ user_id: data.user.id, role, name, title, email });
+  const { error: upErr } = await g.supa.from("admins").upsert({ user_id: data.user.id, role, name, title, email });
+  if (upErr) return { ok: false, message: `Account created, but not added to the team: ${upErr.message}` };
   const link = data.properties.action_link;
   const mailed = await sendMail({ to: email, subject: "You've been added to the MAREX website admin", html: shell(`Welcome, ${name}`, `<p>${esc(g.me.name)} added you to the MAREX website admin as ${role === "owner" ? "an Owner" : "an Editor"}.</p><p><a href="${link}" style="display:inline-block;background:#062343;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Set your password</a></p><p style="font-size:12px;color:#475467">This link works once and expires in 24 hours.</p>`) });
   await logActivity(g.me, "Invited a teammate", `${name} · ${role === "owner" ? "Owner" : "Editor"}`);
@@ -203,7 +204,8 @@ export async function memberOp(_: Result | null, f: FormData): Promise<Result> {
   if (op === "save") {
     const role = s(f, "role") === "owner" ? "owner" : "editor";
     if (lastOwner && role !== "owner") return { ok: false, message: "Keep at least one owner." };
-    await g.supa.from("admins").update({ role, name: s(f, "name", 120) || m.name, title: s(f, "title", 120) }).eq("user_id", id);
+    const { error: saveErr } = await g.supa.from("admins").update({ role, name: s(f, "name", 120) || m.name, title: s(f, "title", 120) }).eq("user_id", id);
+    if (saveErr) return { ok: false, message: `Not saved: ${saveErr.message}` };
     await logActivity(g.me, "Updated a teammate", `${s(f, "name") || m.name} · ${role === "owner" ? "Owner" : "Editor"}`);
     return done();
   }
@@ -216,10 +218,14 @@ export async function memberOp(_: Result | null, f: FormData): Promise<Result> {
   if (op === "remove") {
     if (id === g.me.id) return { ok: false, message: "You can't remove yourself." };
     if (lastOwner) return { ok: false, message: "Keep at least one owner." };
-    await g.supa.from("admins").delete().eq("user_id", id);
-    await g.supa.auth.admin.deleteUser(id);
+    // Take them off the team list first: that alone blocks the admin on their next click.
+    const { error: listErr } = await g.supa.from("admins").delete().eq("user_id", id);
+    if (listErr) return { ok: false, message: `Not removed: ${listErr.message}` };
+    // Then delete the login itself, which also ends every session they have open.
+    const { error: authErr } = await g.supa.auth.admin.deleteUser(id);
     await logActivity(g.me, "Removed a teammate", m.name ?? m.email);
-    return done("Removed. They can no longer sign in.");
+    if (authErr) { refresh(); return { ok: true, message: `Access removed: they can't use the admin any more. Their login couldn't be deleted (${authErr.message}); delete it in Supabase → Authentication → Users.` }; }
+    return done("Removed. They're signed out and can no longer sign in.");
   }
   return { ok: false, message: "Unknown action." };
 }
