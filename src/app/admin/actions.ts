@@ -225,8 +225,18 @@ export async function memberOp(_: Result | null, f: FormData): Promise<Result> {
 }
 
 // ---------- session ----------
-export async function noteSignIn() {
+// Runs right after the password is accepted, and says exactly what is wrong if access fails.
+export async function checkAccess(): Promise<{ ok: boolean; reason?: string }> {
+  if (DEMO) return { ok: true };
+  const supa = db();
+  if (!supa) return { ok: false, reason: "The website can't reach the database. In Vercel, check that SUPABASE_SECRET_KEY and NEXT_PUBLIC_SUPABASE_URL are set, then redeploy." };
+  const { data: { user }, error: authError } = await (await authClient()).auth.getUser();
+  if (!user) return { ok: false, reason: `Your password was accepted, but the sign-in didn't reach the server${authError ? ` (${authError.message})` : ""}. Refresh the page and try again.` };
+  const { data, error } = await supa.from("admins").select("role,name").eq("user_id", user.id).maybeSingle();
+  if (error) return { ok: false, reason: `Database error: ${error.message}` };
+  if (!data) return { ok: false, reason: `${user.email} isn't on the team list yet. Run the owner SQL again, then sign in.` };
   try { const me = await requireAdmin(); await logActivity(me, "Signed in"); } catch {}
+  return { ok: true };
 }
 export async function signOut() {
   if (!DEMO) { try { const me = await requireAdmin(); await logActivity(me, "Signed out"); } catch {} await (await authClient()).auth.signOut(); }

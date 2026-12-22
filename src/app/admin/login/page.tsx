@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 import logo from "../../../../public/brand/marex-logo-light.png";
 import logoDark from "../../../../public/brand/marex-logo.png";
@@ -28,7 +27,7 @@ export default function Login() {
           <Image src={logoDark} alt="MAREX" className="mb-10 h-auto w-44 lg:hidden" sizes="176px" />
           <h1 className="text-[2rem] font-semibold">Sign in</h1>
           <p className="mt-2 text-slate">Use the email and password from your invite.</p>
-          <Suspense><LoginForm /></Suspense>
+          <LoginForm />
           <p className="mt-10 text-xs leading-relaxed text-slate">For MAREX staff only. No access yet? Ask an owner to add you from the Team page.</p>
         </div>
       </div>

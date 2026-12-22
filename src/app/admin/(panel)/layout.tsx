@@ -15,7 +15,7 @@ import word from "../../../../public/brand/marex-wordmark-light.png";
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const me = await currentAdmin();
-  if (!me) redirect("/admin/login?denied=1");
+  if (!me) redirect("/admin/login");
   const n = await countNew();
   if (!DEMO) db()?.from("admins").update({ last_seen: new Date().toISOString() }).eq("user_id", me.id).then(() => {});
   const main: NavItem[] = [

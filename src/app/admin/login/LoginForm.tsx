@@ -1,22 +1,29 @@
 "use client";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { createBrowserClient } from "@supabase/ssr";
-import { noteSignIn } from "../actions";
+import { checkAccess } from "../actions";
+import mark from "../../../../public/brand/marex-mark-light.png";
 
 export function LoginForm() {
-  const denied = useSearchParams().has("denied");
-  const [err, setErr] = useState(denied ? "This account isn't on the MAREX team list. Ask an owner to add you from the Team page." : ""), [busy, setBusy] = useState(false), [show, setShow] = useState(false);
+  const [err, setErr] = useState(""), [busy, setBusy] = useState(false), [show, setShow] = useState(false);
+  const [loading, setLoading] = useState<null | "wait" | "done">(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setErr(""); setBusy(true);
+    e.preventDefault(); setErr("");
     const f = new FormData(e.currentTarget);
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) { location.href = "/admin"; return; }
+    if (!url || !key) {
+      if (process.env.NODE_ENV !== "production") { setLoading("wait"); setTimeout(() => setLoading("done"), 900); return; }
+      setErr("Sign-in isn't connected yet: NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing in Vercel. Add them, then redeploy.");
+      return;
+    }
+    setBusy(true); setLoading("wait");
     const sb = createBrowserClient(url, key);
-    const { error } = await sb.auth.signInWithPassword({ email: String(f.get("email")), password: String(f.get("password")) });
-    if (error) { setErr(error.message === "Invalid login credentials" ? "That email and password don't match." : error.message); setBusy(false); return; }
-    await noteSignIn();
-    location.href = "/admin";
+    const { error } = await sb.auth.signInWithPassword({ email: String(f.get("email")).trim(), password: String(f.get("password")) });
+    if (error) { setLoading(null); setBusy(false); setErr(error.message === "Invalid login credentials" ? "That email and password don't match." : error.message === "Email not confirmed" ? "This account isn't confirmed yet. In Supabase, open the user and confirm it." : error.message); return; }
+    const access = await checkAccess();
+    if (!access.ok) { await sb.auth.signOut(); setLoading(null); setBusy(false); setErr(access.reason ?? "No access."); return; }
+    setLoading("done");
   }
   const [mode, setMode] = useState<"in" | "forgot" | "sent">("in");
   async function forgot(e: React.FormEvent<HTMLFormElement>) {
@@ -38,6 +45,8 @@ export function LoginForm() {
     </form>
   );
   return (
+    <>
+    {loading && <Loader done={loading === "done"} />}
     <form onSubmit={submit} className="mt-8 space-y-5">
       <div><label className="lbl" htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required className="inp" /></div>
       <div>
@@ -49,5 +58,36 @@ export function LoginForm() {
       <button disabled={busy} className="abtn abtn-primary h-12 w-full">{busy ? "Signing in…" : "Sign in"}</button>
       <button type="button" onClick={() => { setMode("forgot"); setErr(""); }} className="w-full text-sm font-semibold text-teal-700 hover:underline">Forgot password?</button>
     </form>
+    </>
+  );
+}
+
+// Full-screen loader: counts up while signing in, reaches 100% once access is confirmed.
+function Loader({ done }: { done: boolean }) {
+  const [pct, setPct] = useState(0);
+  const doneRef = useRef(done);
+  useEffect(() => { doneRef.current = done; }, [done]);
+  useEffect(() => {
+    let raf = 0, last = performance.now(), p = 0, left = false;
+    const tick = (t: number) => {
+      const dt = Math.min(64, t - last); last = t;
+      p = doneRef.current ? Math.min(100, p + dt * 0.12) : p + (88 - p) * dt * 0.0022;
+      setPct(p);
+      if (p >= 100 && !left) { left = true; setTimeout(() => { location.href = "/admin"; }, 380); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const n = Math.floor(pct);
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-brand text-white" role="status" aria-live="polite">
+      <div className="w-[min(320px,80vw)] text-center">
+        <Image src={mark} alt="" className="mx-auto h-14 w-auto animate-[bob_3s_ease-in-out_infinite]" sizes="96px" priority />
+        <p className="mt-8 font-display text-[4.5rem] font-semibold leading-none tracking-tight tabular-nums">{n}<span className="text-3xl text-white/50">%</span></p>
+        <div className="mt-6 h-[3px] overflow-hidden rounded-full bg-white/12"><div className="h-full rounded-full bg-gold-400" style={{ width: `${pct}%` }} /></div>
+        <p className="mt-4 text-sm text-white/65">{n >= 100 ? "Welcome aboard" : done ? "Opening your dashboard…" : "Signing you in…"}</p>
+      </div>
+    </div>
   );
 }
