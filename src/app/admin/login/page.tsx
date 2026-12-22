@@ -29,7 +29,7 @@ export default function Login() {
           <h1 className="text-[2rem] font-semibold">Sign in</h1>
           <p className="mt-2 text-slate">Use the email and password from your invite.</p>
           <Suspense><LoginForm /></Suspense>
-          <p className="mt-10 text-xs leading-relaxed text-slate">For MAREX staff only. Forgot your password? Ask an owner to send you a new sign-in link from the Team page.</p>
+          <p className="mt-10 text-xs leading-relaxed text-slate">For MAREX staff only. No access yet? Ask an owner to add you from the Team page.</p>
         </div>
       </div>
     </div>

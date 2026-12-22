@@ -12,7 +12,9 @@ export function WelcomeForm() {
     const h = new URLSearchParams(location.hash.slice(1));
     const access_token = h.get("access_token"), refresh_token = h.get("refresh_token");
     const client = sb();
-    (access_token && refresh_token ? client.auth.setSession({ access_token, refresh_token }) : client.auth.getSession())
+    const code = new URLSearchParams(location.search).get("code");
+    (access_token && refresh_token ? client.auth.setSession({ access_token, refresh_token })
+      : code ? client.auth.exchangeCodeForSession(code) : client.auth.getSession())
       .then(({ data }) => { history.replaceState(null, "", location.pathname); setState(data.session ? "ready" : "bad"); });
   }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
