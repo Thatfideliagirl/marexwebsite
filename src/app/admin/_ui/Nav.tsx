@@ -14,7 +14,7 @@ function Links({ items, onPick }: { items: NavItem[]; onPick?: () => void }) {
         const on = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
         return (
           <li key={n.href}>
-            <Link href={n.href} onClick={onPick} aria-current={on ? "page" : undefined}
+            <Link href={n.href} data-tour={n.href} onClick={onPick} aria-current={on ? "page" : undefined}
               className={`relative flex h-11 items-center gap-3 rounded-xl px-3 text-[0.92rem] font-medium transition-colors ${on ? "bg-white/[0.09] text-white" : "text-white/65 hover:bg-white/[0.05] hover:text-white"}`}>
               {on && <span className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-gold-400" aria-hidden />}
               <Icon name={n.icon} className={`size-[19px] ${on ? "text-gold-400" : ""}`} />

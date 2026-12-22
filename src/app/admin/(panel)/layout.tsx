@@ -9,6 +9,7 @@ import { Nav, type NavItem } from "../_ui/Nav";
 import { Avatar } from "../_ui/ui";
 import { Icon } from "../_ui/icons";
 import { signOut } from "../actions";
+import { Tour, TourButton } from "../_ui/Tour";
 import mark from "../../../../public/brand/marex-mark-light.png";
 import word from "../../../../public/brand/marex-wordmark-light.png";
 
@@ -38,6 +39,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   );
   const footer = (
     <div className="border-t border-white/10 p-3">
+      <TourButton />
       <a href="/" target="_blank" className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-white/60 hover:bg-white/5 hover:text-white"><Icon name="site" className="size-[18px]" />View website</a>
       <div className="mt-2 flex items-center gap-3 rounded-xl bg-white/[0.05] p-2.5">
         <Avatar name={me.name} size={36} tone={2} />
@@ -49,6 +51,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Nav main={main} manage={manage} brand={brand} footer={footer} />
+      <Tour userId={me.id} name={me.name} owner={me.role === "owner"} />
       <div className="lg:pl-[264px]">
         {DEMO && <p className="bg-[#fbf1d9] px-6 py-2 text-center text-xs font-medium text-[#6b4a00]">Preview with sample data. Nothing here is real or saved.</p>}
         <main className="mx-auto max-w-[1240px] px-4 py-7 sm:px-8 sm:py-10">{children}</main>
