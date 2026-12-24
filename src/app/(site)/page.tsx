@@ -3,7 +3,7 @@ import Link from "@/components/Link";
 import { getContact, getPublicFaqs, getPublicFleet } from "@/lib/content";
 import { Hero } from "@/components/Hero";
 import { Voyage } from "@/components/Voyage";
-import { Steps } from "@/components/Steps";
+import { PortCall } from "@/components/PortCall";
 import { Faq } from "@/components/Faq";
 import { Scenes } from "@/components/Scenes";
 import team from "../../../public/photos/about-team.jpg";
@@ -52,18 +52,8 @@ export default async function Home() {
         <MissionVision />
       </section>
 
-      {/* 3. How it works */}
-      <section data-scene="#062343" className="on-dark py-24 text-white lg:py-36">
-        <div className="mx-auto grid max-w-[1400px] gap-14 px-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:px-10">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="kicker">How it works</p>
-            <h2 className="display mt-4 text-[clamp(2rem,4.2vw,3.6rem)]">From first message to sailing, in four steps.</h2>
-            <p className="mt-6 max-w-md text-white/70">No chasing three companies. You talk to one team, and you always know what happens next.</p>
-            <Link href="/quote" className="btn btn-gold mt-9">Start with step one</Link>
-          </div>
-          <Steps />
-        </div>
-      </section>
+      {/* 3. How it works: one port call, told on one ship */}
+      <PortCall />
 
       {/* 4. Fleet */}
       <section data-scene="var(--color-mist)" className="overflow-hidden py-24 lg:py-36">
