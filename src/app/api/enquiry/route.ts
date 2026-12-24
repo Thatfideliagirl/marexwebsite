@@ -6,6 +6,7 @@ import { lines } from "@/config/site";
 // Receives quote / contact / crew enquiries (JSON, or multipart for crew applications with files).
 // Saves to Supabase, stores files privately, emails the MAREX inbox and acknowledges the sender.
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://marexwebsite.vercel.app";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 4 * 1024 * 1024; // Vercel caps a request body at about 4.5 MB
 const OK_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png"];
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
 
   const supa = db();
   const paths: string[] = [];
+  let id = "";
   if (supa) {
     for (const f of files) {
       const safe = f.name.replace(/[^\w.\-]+/g, "_").slice(-80);
@@ -55,23 +57,24 @@ export async function POST(req: Request) {
       if (error) { console.error("upload", error); return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 }); }
       paths.push(path);
     }
-    const { error } = await supa.from("enquiries").insert({
+    const { data: saved, error } = await supa.from("enquiries").insert({
       ref, kind, service: body.service ? clip(body.service, 40) : null, name, email,
       phone: clip(body.phone, 60) || null, company: clip(body.company, 200) || null,
       message: clip(body.message) || null, details, files: paths,
-    });
+    }).select("id").single();
+    id = saved?.id ?? "";
     if (error) { console.error("insert", error); return NextResponse.json({ error: "We couldn't save that. Please try again." }, { status: 500 }); }
   } else console.warn("Supabase keys missing: enquiry not stored", ref);
 
   const service = lines.find((l) => l.slug === body.service)?.kicker ?? (body.service ? String(body.service) : "");
   const rows = [["Reference", ref], ["Name", name], ["Email", email], ["Phone", clip(body.phone)], ["Company", clip(body.company)], ["Service", service], ["Message", clip(body.message)],
     ...Object.entries(details).map(([k, v]) => [k.replace(/_/g, " "), Array.isArray(v) ? v.join(", ") : String(v)]),
-    ...(paths.length ? [["Files", `${paths.length} attached (open them in Supabase → Storage → applications → ${ref})`]] : [])]
+    ...(paths.length ? [["Files", `${paths.length} attached. Open them in the admin.`]] : [])]
     .filter(([, v]) => v);
   const table = `<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#475467;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`;
 
   await Promise.all([
-    sendMail({ to: NOTIFY_TO, replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table) }),
+    sendMail({ to: NOTIFY_TO, replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table + (id ? `<p style="margin-top:20px"><a href="${SITE}/admin/${kind === "crew" ? "applications" : "enquiries"}?id=${id}" style="display:inline-block;background:#e0b85c;color:#0a1a2f;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none">Open in the MAREX admin</a></p>` : "")) }),
     sendMail({ to: email, subject: `We have your ${LABEL[kind].toLowerCase()} (${ref})`, html: shell(`Thank you, ${name.split(" ")[0]}.`,
       `<p>We have received your ${esc(LABEL[kind].toLowerCase())}. Your reference is <strong>${ref}</strong>. Keep it handy if you contact us about this.</p><p>Someone from MAREX will reply shortly.</p>`) }),
   ]);

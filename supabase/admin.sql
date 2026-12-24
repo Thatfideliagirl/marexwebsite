@@ -81,3 +81,14 @@ on conflict (key) do nothing;
 -- insert into public.admins (user_id, role, name, title, email)
 --   select id, 'owner', 'Your Name', 'Managing Director', email from auth.users where email = 'PUT-EMAIL-HERE'
 --   on conflict (user_id) do update set role = 'owner';
+
+-- Let the website's server (secret key) read and write these tables.
+-- Newer Supabase projects don't grant this automatically; without it the admin says
+-- "permission denied for table admins".
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;

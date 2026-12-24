@@ -3,7 +3,7 @@ import { PageHero } from "@/components/PageHero";
 import { SimpleForm } from "@/components/SimpleForm";
 import { getContact } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Hail Us", description: "Contact MAREX in Port Harcourt." };
+export const metadata: Metadata = { title: "Contact", description: "Contact MAREX in Port Harcourt." };
 
 export default async function Contact() {
   const site = await getContact();

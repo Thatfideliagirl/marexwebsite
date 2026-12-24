@@ -3,7 +3,7 @@ import { PageHero } from "@/components/PageHero";
 import { Faq } from "@/components/Faq";
 import { getPublicFaqs } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Before You Ask" };
+export const metadata: Metadata = { title: "FAQs", description: "Answers for shipowners, seafarers and partners working with MAREX in Port Harcourt." };
 
 export default async function FaqPage() {
   const faqs = await getPublicFaqs();
