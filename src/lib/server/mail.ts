@@ -31,7 +31,7 @@ export async function sendMail(opts: { to: string; subject: string; html: string
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
+      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...((opts.replyTo || NOTIFY_TO) ? { reply_to: opts.replyTo || NOTIFY_TO } : {}) }),
     });
     if (!r.ok) console.error("resend", r.status, await r.text().catch(() => ""));
     return r.ok;

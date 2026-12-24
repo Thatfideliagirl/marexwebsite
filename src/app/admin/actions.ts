@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/server/supabase";
 import { requireAdmin, logActivity, authClient, DEMO, type Admin } from "@/lib/server/session";
-import { sendMail, shell, esc } from "@/lib/server/mail";
+import { sendMail, shell, esc, NOTIFY_TO } from "@/lib/server/mail";
 
 // Every admin change goes through here: checks the person is signed in, writes with the
 // server key, records who did it, and refreshes the public pages that show it.
@@ -80,7 +80,7 @@ async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { t
   let sent = 0;
   for (let i = 0; i < data.length; i += 100) {
     const batch = data.slice(i, i + 100).map((r) => ({
-      from, to: [r.email], subject: n.title,
+      from, to: [r.email], reply_to: NOTIFY_TO || undefined, subject: n.title,
       html: shell(n.title, `${n.cover_url ? `<img src="${esc(n.cover_url.startsWith("http") ? n.cover_url : base + n.cover_url)}" alt="" style="width:100%;border-radius:6px;margin-bottom:16px">` : ""}<p>${esc(n.summary ?? "")}</p><p><a href="${base}/news" style="color:#0b6474;font-weight:bold">Read on the MAREX website</a></p><p style="font-size:12px;color:#475467">Don't want these? <a href="${base}/api/subscribe?unsubscribe=${r.unsubscribe_token}" style="color:#475467">Unsubscribe</a>.</p>`),
     }));
     const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });

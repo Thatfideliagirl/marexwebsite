@@ -64,7 +64,7 @@ Working and checked on laptop and phone, day and night:
 1. **Domain** (bought and added in Vercel, 24 Dec). Finish:
    - Vercel env: `NEXT_PUBLIC_SITE_URL` = `https://www.marexshipping.com` (Config), then Redeploy.
    - Supabase → Authentication → URL Configuration: Site URL = `https://www.marexshipping.com`,
-     add redirect `https://www.marexshipping.com/admin/welcome`.
+     add redirect `https://www.marexshipping.com/admin/**` (covers /admin/welcome, used by invite and password links).
 2. **Email (Resend).** Resend → Domains → add `marexshipping.com`, add its DNS records in Vercel → Domains → marexshipping.com → DNS Records, wait for "Verified",
    then add `MAIL_FROM` in Vercel and Redeploy. Until then Resend only delivers to the Resend account's own address,
    so auto-replies to the public and team invite emails don't arrive (invite links can still be copied from the Team page).
