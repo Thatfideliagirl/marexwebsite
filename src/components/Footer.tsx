@@ -12,6 +12,7 @@ export function Footer({ contact: site }: { contact: Contact }) {
         <div className="grid gap-12 py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)]">
           <div>
             <Image src={lockup} alt={`MAREX, ${brand.legalName}`} className="mb-10 h-auto w-64" sizes="256px" />
+            <p className="mb-8 -mt-4 text-sm font-semibold uppercase tracking-[0.16em] text-gold-400">One desk. Complete maritime solutions.</p>
             <p className="display-soft max-w-sm text-2xl text-white">Port notices and company news, by email.</p>
             <div className="mt-6"><Newsletter dark /></div>
           </div>

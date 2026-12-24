@@ -32,7 +32,7 @@ export function SimpleForm({ kind }: { kind: "contact" | "crew" }) {
         <div className="sm:col-span-2"><Area label="Message" name="message" rows={5} /></div>
       </>) : (<>
         <Select label="Rank" name="rank" options={RANKS} />
-        <Input label="Sea time (months)" name="sea_time" type="number" min={0} />
+        <Input label="Sea time / Experience" name="sea_time" placeholder="e.g. 4 years on PSVs and crew boats" />
         <Input label="Nationality" name="nationality" />
         <Input label="Available from" name="available" type="date" opt />
         <label className="block sm:col-span-2"><span className="text-sm font-medium">CV <span className="font-normal text-slate">(PDF or Word)</span></span>

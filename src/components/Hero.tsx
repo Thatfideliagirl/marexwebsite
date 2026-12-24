@@ -87,6 +87,7 @@ export function Hero() {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(3,10,20,.85),rgba(3,10,20,.35)_55%,rgba(3,10,20,.15)_80%,rgba(3,10,20,.45))]" />
 
         <motion.div style={{ y: exitY, opacity: exitO }} className="mx-auto flex h-full max-w-[1400px] flex-col justify-end px-5 pb-28 sm:pb-24 lg:px-10">
+          <motion.p {...show(1)} className="mb-4 flex items-center gap-3 text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-gold-400"><span className="h-px w-8 bg-gold-400" />One desk. Complete maritime solutions.</motion.p>
           <motion.h1 {...show(1, 0.2)} className="display max-w-3xl text-[clamp(2rem,4.4vw,3.9rem)]">
             Shipping agency, crew and marine logistics in Port Harcourt
           </motion.h1>

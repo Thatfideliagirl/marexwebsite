@@ -9,6 +9,7 @@ import { Scenes } from "@/components/Scenes";
 import team from "../../../public/photos/about-team.jpg";
 import { Reveal } from "@/components/Reveal";
 import { FleetSwipe } from "@/components/FleetSwipe";
+import { MissionVision } from "@/components/MissionVision";
 
 
 
@@ -44,6 +45,11 @@ export default async function Home() {
             <Link href="/about" className="btn btn-dark mt-10">Read our story</Link>
           </div>
         </div>
+      </section>
+
+      {/* Mission and vision */}
+      <section data-scene="var(--color-sand)" className="bg-sand py-24 lg:py-36">
+        <MissionVision />
       </section>
 
       {/* 3. How it works */}

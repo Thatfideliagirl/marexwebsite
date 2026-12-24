@@ -20,6 +20,7 @@
   --color-ink: #0b1626;
   --color-slate: #475467;
   --color-fog: #a3b1c2;
+  --color-sand: #f3ecdd; /* mission & vision */
 
   --font-display: "Sora Variable", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
@@ -32,6 +33,7 @@
   --color-mist: #071425;
   --color-ink: #e8eef5;
   --color-slate: #a9b8c9;
+  --color-sand: #17150f;
   color-scheme: dark;
 }
 

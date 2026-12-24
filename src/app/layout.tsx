@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Marine Experts Shipping Company Ltd (MAREX): ship agency, port clearance, crew manning and marine logistics for vessels calling at Port Harcourt, Onne and offshore Nigeria.",
   keywords: ["ship agency Port Harcourt", "shipping agency Nigeria", "manning agency Nigeria", "marine logistics Port Harcourt", "Onne port agency", "crew change Nigeria", "ship chandler Port Harcourt", "MAREX"],
   openGraph: { type: "website", siteName: "MAREX", title, url, locale: "en_NG",
-    description: "Ship agency, crew manning and marine logistics for vessels calling at Port Harcourt and offshore Nigeria." },
+    description: "One desk. Complete maritime solutions. Ship agency, crew manning and marine logistics for vessels calling at Port Harcourt and offshore Nigeria." },
   twitter: { card: "summary_large_image", title },
   alternates: { canonical: "/" },
 };

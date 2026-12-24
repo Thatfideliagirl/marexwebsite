@@ -10,7 +10,7 @@ import { PdfView } from "./PdfView";
 
 type Props = { base: string; items: Enquiry[]; open: Enquiry | null; statuses: string[]; sp: Record<string, string | string[] | undefined>; crew?: boolean; doc?: number };
 const str = (v: unknown) => (typeof v === "string" ? v : "");
-export const human = (k: string) => (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " ").replace(/\bEta\b/, "ETA").replace(/\bEtd\b/, "ETD").replace(/\bStcw\b/i, "STCW");
+export const human = (k: string) => (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " ").replace(/\bEta\b/, "ETA").replace(/\bEtd\b/, "ETD").replace(/\bStcw\b/i, "STCW").replace(/^Sea time$/, "Sea time / Experience");
 
 export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props) {
   const status = str(sp.status), type = str(sp.type), q = str(sp.q).toLowerCase();
@@ -45,7 +45,7 @@ export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props)
                     <Avatar name={e.name} size={38} tone={i} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2"><span className={`truncate text-[0.93rem] ${e.status === "new" ? "font-bold" : "font-semibold"}`}>{e.name}</span><span className="shrink-0 text-xs text-slate">{ago(e.created_at, now)}</span></span>
-                      <span className="block truncate text-[0.82rem] text-slate">{crew ? `${e.details.rank ?? "Crew"} · ${e.details.sea_time ?? ""} at sea` : `${e.kind === "quote" ? `Quote · ${SERVICE[e.service ?? "general"]}` : "Message"}${e.company ? ` · ${e.company}` : ""}`}</span>
+                      <span className="block truncate text-[0.82rem] text-slate">{crew ? [e.details.rank ?? "Crew", e.details.sea_time].filter(Boolean).join(" · ") : `${e.kind === "quote" ? `Quote · ${SERVICE[e.service ?? "general"]}` : "Message"}${e.company ? ` · ${e.company}` : ""}`}</span>
                       <span className="mt-1.5 flex items-center gap-2"><Pill tone={STATUS[e.status]?.tone}>{STATUS[e.status]?.label ?? e.status}</Pill>{crew && <span className="inline-flex items-center gap-1 text-xs text-slate"><Icon name="file" className="size-3.5" />{e.files.length} {e.files.length === 1 ? "file" : "files"}</span>}</span>
                     </span>
                   </Link>
@@ -81,7 +81,7 @@ function Detail({ e, back, crew, doc, docLink }: { e: Enquiry; back: string; cre
             <Avatar name={e.name} size={52} />
             <div className="min-w-0">
               <h2 className="truncate text-[1.45rem] font-semibold leading-tight">{e.name}</h2>
-              <p className="mt-0.5 text-sm text-slate">{crew ? `${e.details.rank ?? "Crew"} · ${e.details.sea_time ?? ""} at sea` : [e.kind === "quote" ? `Quote · ${SERVICE[e.service ?? "general"]}` : "Message", e.company].filter(Boolean).join(" · ")}</p>
+              <p className="mt-0.5 text-sm text-slate">{crew ? [e.details.rank ?? "Crew", e.details.sea_time].filter(Boolean).join(" · ") : [e.kind === "quote" ? `Quote · ${SERVICE[e.service ?? "general"]}` : "Message", e.company].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
           <Pill tone={STATUS[e.status]?.tone}>{STATUS[e.status]?.label}</Pill>
