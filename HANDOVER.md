@@ -8,7 +8,8 @@ Public website plus a private admin at `/admin`. No public sign-up: only team me
 | What | Where |
 |---|---|
 | Code | GitHub `Thatfideliagirl/marexwebsite`, branch `main` (to be transferred to the client) |
-| Hosting | Vercel. Every push to `main` deploys automatically to https://marexwebsite.vercel.app |
+| Domain | **www.marexshipping.com** (bought in Vercel; marexshipping.com redirects to www). marexwebsite.vercel.app still works too. |
+| Hosting | Vercel. Every push to `main` deploys automatically |
 | Database, logins, files | Supabase project `qcupkvheuowohziolkep` |
 | Email | Resend |
 
@@ -22,11 +23,18 @@ Values are never stored in the repo or pasted in chat.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → publishable key |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → secret key |
 | `RESEND_API_KEY` | Resend → API Keys |
-| `NEXT_PUBLIC_SITE_URL` | **Add once the domain is live**, e.g. `https://marex.ng` (no trailing slash) |
-| `MAIL_FROM` | **Add once the domain is verified in Resend**, e.g. `MAREX <info@marex.ng>` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.marexshipping.com` (no trailing slash) |
+| `MAIL_FROM` | **Add once the domain is verified in Resend**, e.g. `MAREX <info@marexshipping.com>` |
 | `NOTIFY_EMAIL` | Optional. Where new enquiries are emailed. Defaults to the site email (marexpershipping@gmail.com) |
 
 `NEXT_PUBLIC_*` values are built into the site: after changing one, **Redeploy** in Vercel.
+
+**Secret (Sensitive) or Config?** When you add a variable, Vercel asks how to store it.
+- **Sensitive / secret**: hidden after you save it; nobody (not even you) can read it again, only replace it.
+  Use it for anything that unlocks an account: `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`.
+- **Config / plain**: stays visible in Vercel. Use it for things that aren't secret: `NEXT_PUBLIC_SITE_URL`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL`.
+  Anything starting with `NEXT_PUBLIC_` is visible to every website visitor anyway, so hiding it adds nothing.
 
 ## Database setup (already done on the live project)
 
@@ -53,11 +61,11 @@ Working and checked on laptop and phone, day and night:
 
 ## What's left
 
-1. **Domain.** When bought:
-   - Vercel → Project → Settings → Domains → add it, then set the DNS records Vercel shows at the registrar.
-   - Supabase → Authentication → URL Configuration: Site URL = `https://<domain>`, add redirect `https://<domain>/admin/welcome`.
-   - Vercel env: add `NEXT_PUBLIC_SITE_URL`, then Redeploy.
-2. **Email (Resend).** Resend → Domains → add the domain, put its DNS records at the registrar, wait for "Verified",
+1. **Domain** (bought and added in Vercel, 24 Dec). Finish:
+   - Vercel env: `NEXT_PUBLIC_SITE_URL` = `https://www.marexshipping.com` (Config), then Redeploy.
+   - Supabase → Authentication → URL Configuration: Site URL = `https://www.marexshipping.com`,
+     add redirect `https://www.marexshipping.com/admin/welcome`.
+2. **Email (Resend).** Resend → Domains → add `marexshipping.com`, add its DNS records in Vercel → Domains → marexshipping.com → DNS Records, wait for "Verified",
    then add `MAIL_FROM` in Vercel and Redeploy. Until then Resend only delivers to the Resend account's own address,
    so auto-replies to the public and team invite emails don't arrive (invite links can still be copied from the Team page).
 3. **Live test** with real details: one quote, one contact message, one crew application with a CV, a newsletter sign-up,
