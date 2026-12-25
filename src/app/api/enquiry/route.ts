@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/server/supabase";
 import { sendMail, shell, esc, NOTIFY_TO } from "@/lib/server/mail";
 import { lines } from "@/config/site";
+import { screen } from "@/lib/server/shield";
 
 // Receives quote / contact / crew enquiries (JSON, or multipart for crew applications with files).
 // Saves to Supabase, stores files privately, emails the MAREX inbox and acknowledges the sender.
@@ -29,11 +30,14 @@ export async function POST(req: Request) {
     } else body = (await req.json()) ?? {};
   } catch { return NextResponse.json({ error: "Bad request" }, { status: 400 }); }
 
-  if (body.company_website) return NextResponse.json({ ok: true, ref: "MRX-0000" }); // honeypot: drop bots quietly
-
   const kind = ["quote", "contact", "crew"].includes(String(body.kind)) ? String(body.kind) : "contact";
   const name = clip(body.name, 200), email = clip(body.email, 254).toLowerCase();
   if (!name || !EMAIL.test(email)) return NextResponse.json({ error: "Name and a valid email are required." }, { status: 400 });
+
+  const supa = db();
+  const verdict = await screen(req, body, { scope: "enquiry", supa, email });
+  if (verdict && "drop" in verdict) return NextResponse.json({ ok: true, ref: `MRX-${kind === "quote" ? "Q" : kind === "crew" ? "C" : "E"}-${Math.random().toString(36).slice(2, 8).toUpperCase()}` });
+  if (verdict) return NextResponse.json({ error: verdict.limit }, { status: 429 });
   for (const f of files) {
     if (f.size > MAX_FILE) return NextResponse.json({ error: `${f.name} is over 4 MB.` }, { status: 413 });
     if (!OK_TYPES.includes(f.type)) return NextResponse.json({ error: `${f.name} must be PDF, Word, JPG or PNG.` }, { status: 415 });
@@ -42,11 +46,10 @@ export async function POST(req: Request) {
   const prefix = kind === "quote" ? "Q" : kind === "crew" ? "C" : "E";
   const ref = `MRX-${prefix}-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
 
-  const skip = new Set(["kind", "name", "email", "phone", "company", "message", "consent", "company_website", "service"]);
+  const skip = new Set(["kind", "name", "email", "phone", "company", "message", "consent", "company_website", "service", "_t"]);
   const details: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(body)) if (!skip.has(k) && v !== "" && v != null) details[k.replace(/\[\]$/, "")] = Array.isArray(v) ? v.map((x) => clip(x, 200)) : clip(v);
 
-  const supa = db();
   const paths: string[] = [];
   let id = "";
   if (supa) {

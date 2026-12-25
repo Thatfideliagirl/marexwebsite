@@ -188,3 +188,13 @@ a, button, summary, label:has(input) { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-bob, .pc-ripples, .pc-lt.mast { animation: none; } }
 :root[data-theme="night"] .pc-rail { background: #04101e; border: 1px solid rgba(255,255,255,.12); }
+
+/* ── Inner page header motion ── */
+.hero-settle { animation: hero-settle 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hero-settle { from { transform: scale(1.1); } to { transform: scale(1); } }
+.hero-rise > * { animation: hero-rise .9s cubic-bezier(.2,.7,.2,1) both; }
+.hero-rise > *:nth-child(2) { animation-delay: .08s; } .hero-rise > *:nth-child(3) { animation-delay: .16s; }
+.hero-rise > *:nth-child(4) { animation-delay: .26s; } .hero-rise > *:nth-child(5) { animation-delay: .36s; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-settle, .hero-rise > * { animation: none; } }
+:root[data-theme="night"] .tick { color: var(--color-teal-400); }

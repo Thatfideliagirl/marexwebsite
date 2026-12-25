@@ -70,8 +70,14 @@ Working and checked on laptop and phone, day and night:
    so auto-replies to the public and team invite emails don't arrive (invite links can still be copied from the Team page).
 3. **Live test** with real details: one quote, one contact message, one crew application with a CV, a newsletter sign-up,
    one news post, one fleet photo change, add and remove a teammate.
-4. Inner pages (About, Services, Careers, Contact, Quote, FAQ, Privacy) redesign to the homepage standard.
-5. Spam protection (Cloudflare Turnstile) on the forms.
+4. ~~Inner pages redesign~~ Done: photo headers with breadcrumbs, service pages with "How it works", new Contact, Careers and Quote layouts.
+5. ~~Spam protection~~ Done, with no keys or puzzles (`src/lib/server/shield.ts`):
+   - a hidden honeypot field that bots fill in;
+   - a speed check (sends made less than 2 seconds after the page opens, or posted straight to the API, are dropped);
+   - a junk check (messages stuffed with links are dropped);
+   - a rate limit (more than 6 sends in 10 minutes from one connection, or 5 an hour from one email, are refused politely).
+   Dropped sends get a normal-looking reply, so bots learn nothing; nothing is saved or emailed.
+   If bots ever get through anyway, add Cloudflare Turnstile.
 6. Handover: Vercel Pro (Hobby is non-commercial), transfer the GitHub repo to the client, short guide for the team.
 
 ## Working on it locally

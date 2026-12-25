@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/supabase";
 import { sendMail, shell } from "@/lib/server/mail";
+import { screen } from "@/lib/server/shield";
 
 // Newsletter signup: stores the address and sends a welcome email.
 export async function POST(req: Request) {
-  const { email: raw, company_website } = await req.json().catch(() => ({}));
-  if (company_website) return NextResponse.json({ ok: true });
+  const body = await req.json().catch(() => ({}));
+  const raw = body?.email;
+  const verdict = await screen(req, body ?? {}, { scope: "subscribe" });
+  if (verdict && "drop" in verdict) return NextResponse.json({ ok: true });
+  if (verdict) return NextResponse.json({ error: verdict.limit }, { status: 429 });
   const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });

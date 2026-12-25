@@ -12,7 +12,7 @@ export default async function News() {
   const posts = await getPublicNews();
   return (
     <>
-      <PageHero title="News &amp; notices" intro="Company news, port notices and announcements." />
+      <PageHero title="News & notices" kicker="Updates" short crumbs={[{ label: "News" }]} intro="Company news, port notices and announcements." />
       <section className="bg-paper py-20 lg:py-28">
         <div className="mx-auto max-w-[1100px] px-5 lg:px-10">
           {posts.length ? (

@@ -11,7 +11,7 @@ export default async function Fleet() {
   const fleet = await getPublicFleet();
   return (
     <>
-      <PageHero title="Fleet &amp; marine resources" intro="Vessels we can arrange for charter, crew transfer and project support. Tell us the job and we'll match the vessel; full particulars on request." />
+      <PageHero title="Fleet & marine resources" kicker="Vessels" img="/photos/fleet-osv.jpg" pos="center 55%" crumbs={[{ label: "Fleet" }]} intro="Vessels we can arrange for charter, crew transfer and project support. Tell us the job and we'll match the vessel; full particulars on request." />
       <section className="bg-mist py-20 lg:py-28">
         <div className="mx-auto max-w-[1400px] space-y-8 px-5 lg:space-y-12 lg:px-10">
           {fleet.map((v, i) => (

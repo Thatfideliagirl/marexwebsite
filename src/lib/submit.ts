@@ -5,6 +5,10 @@ export async function submit(url: string, body: unknown | FormData): Promise<{ o
     await new Promise((r) => setTimeout(r, 700));
     return { ok: true, ref: `MRX-DEMO-${Math.random().toString(36).slice(2, 6).toUpperCase()}` };
   }
+  // How long the page has been open, for the server's spam check (bots submit instantly).
+  const t = String(Math.round(typeof performance !== "undefined" ? performance.now() : 0));
+  if (body instanceof FormData) body.set("_t", t);
+  else if (body && typeof body === "object") body = { ...(body as object), _t: t };
   try {
     const r = body instanceof FormData
       ? await fetch(url, { method: "POST", body })
