@@ -57,7 +57,7 @@ export function PortCall() {
     };
     const size = () => { W = stage.clientWidth; H = stage.clientHeight; mobile = W < 760; render(); };
     const read = () => { const r = story.getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight)); };
-    const loop = () => { const n = p + (target - p) * 0.14; if (Math.abs(n - p) > 0.0002) { p = n; render(); } raf = requestAnimationFrame(loop); };
+    const loop = () => { const n = p + (target - p) * 0.12; if (Math.abs(n - p) > 0.0002) { p = n; render(); } raf = requestAnimationFrame(loop); };
     addEventListener("scroll", read, { passive: true });
     addEventListener("resize", size);
     size(); read(); p = target; render(); loop();

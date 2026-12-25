@@ -1,3 +1,4 @@
+import { FooterMark } from "./FooterMark";
 import Link from "@/components/Link";
 import { site as brand, nav, lines } from "@/config/site";
 import type { Contact } from "@/lib/content";
@@ -39,7 +40,7 @@ export function Footer({ contact: site }: { contact: Contact }) {
             </ul>
           </div>
         </div>
-        <p aria-hidden className="display select-none text-center text-[21vw] leading-[0.8] text-white/[0.04] lg:text-[18vw]">MAREX</p>
+        <FooterMark />
         <div className="flex flex-wrap items-center justify-between gap-4 py-6 pr-20 text-sm">
           <p>© 2026 {brand.legalName}</p>
           <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">Privacy notice</Link>

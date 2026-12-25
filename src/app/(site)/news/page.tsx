@@ -19,7 +19,7 @@ export default async function News() {
             <div className="space-y-8">
               {posts.map((p) => (
                 <Reveal key={p.id}>
-                  <article className="grid overflow-hidden rounded-3xl bg-mist ring-1 ring-ink/8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                  <article id={`n-${p.id}`} className="grid scroll-mt-28 overflow-hidden rounded-3xl bg-mist ring-1 ring-ink/8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
                     {p.cover_url && <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[300px]"><Image src={p.cover_url} alt="" fill sizes="(min-width:768px) 45vw, 100vw" className="object-cover" /></div>}
                     <div className={`p-7 sm:p-10 ${p.cover_url ? "" : "md:col-span-2"}`}>
                       <p className="kicker">{p.pinned ? "Notice" : "News"} · {date(p.publish_at)}</p>

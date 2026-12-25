@@ -1,18 +1,20 @@
 import Link from "next/link";
 import type { Enquiry } from "@/lib/server/admin-data";
-import { updateEnquiry } from "../actions";
-import { ActionForm, Submit } from "./forms";
+import type { Template } from "@/lib/server/admin-data";
+import { updateEnquiry, deleteEnquiry, sendReply } from "../actions";
+import { ActionForm, Submit, Confirm } from "./forms";
+import { Composer } from "./Composer";
 import { Avatar, Pill, Empty, STATUS, SERVICE, ago, fmtDate, fmtTime, clock } from "./ui";
 import { Icon } from "./icons";
 import { PdfView } from "./PdfView";
 
 // Shared by Enquiries and Crew applications: a filtered list, and the open item beside it.
 
-type Props = { base: string; items: Enquiry[]; open: Enquiry | null; statuses: string[]; sp: Record<string, string | string[] | undefined>; crew?: boolean; doc?: number };
+type Props = { base: string; items: Enquiry[]; open: Enquiry | null; statuses: string[]; sp: Record<string, string | string[] | undefined>; crew?: boolean; doc?: number; templates?: Template[]; sender?: string };
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 export const human = (k: string) => (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " ").replace(/\bEta\b/, "ETA").replace(/\bEtd\b/, "ETD").replace(/\bStcw\b/i, "STCW").replace(/^Sea time$/, "Sea time / Experience");
 
-export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props) {
+export function Inbox({ base, items, open, statuses, sp, crew, doc = 0, templates = [], sender = "" }: Props) {
   const status = str(sp.status), type = str(sp.type), q = str(sp.q).toLowerCase();
   const list = items.filter((e) => (!status || e.status === status) && (!type || e.kind === type) &&
     (!q || [e.name, e.email, e.ref, e.company, String(e.details.rank ?? "")].some((x) => x?.toLowerCase().includes(q))));
@@ -20,8 +22,9 @@ export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props)
   const count = (s: string) => items.filter((e) => e.status === s).length;
   const now = clock();
   return (
-    <div className="grid gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
-      <section className={`card flex min-h-[560px] flex-col overflow-hidden ${open ? "hidden xl:flex" : ""}`}>
+    <div>
+      {open ? <Detail e={open} back={link({})} crew={crew} doc={doc} docLink={(d) => link({ id: open.id, doc: String(d) })} templates={templates} sender={sender} /> : (
+      <section className="card flex min-h-[460px] flex-col overflow-hidden">
         <div className="space-y-3 border-b border-[#eef2f6] p-4">
           <form action={base} className="relative">
             {status && <input type="hidden" name="status" value={status} />}{type && <input type="hidden" name="type" value={type} />}
@@ -37,15 +40,16 @@ export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props)
         {list.length ? (
           <ul className="flex-1 divide-y divide-[#eef2f6] overflow-y-auto">
             {list.map((e, i) => {
-              const on = open?.id === e.id;
+              const on = false;
               return (
                 <li key={e.id}>
-                  <Link href={link({ id: e.id })} scroll={false} className={`row-link relative flex gap-3 px-4 py-3.5 ${on ? "!bg-[#eef5f8]" : ""}`}>
+                  <Link href={link({ id: e.id })} className={`row-link relative flex gap-3 px-4 py-4 sm:px-6 ${on ? "!bg-[#eef5f8]" : ""}`}>
                     {on && <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" />}
                     <Avatar name={e.name} size={38} tone={i} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2"><span className={`truncate text-[0.93rem] ${e.status === "new" ? "font-bold" : "font-semibold"}`}>{e.name}</span><span className="shrink-0 text-xs text-slate">{ago(e.created_at, now)}</span></span>
                       <span className="block truncate text-[0.82rem] text-slate">{crew ? [e.details.rank ?? "Crew", e.details.sea_time].filter(Boolean).join(" · ") : `${e.kind === "quote" ? `Quote · ${SERVICE[e.service ?? "general"]}` : "Message"}${e.company ? ` · ${e.company}` : ""}`}</span>
+                      {e.message && <span className="mt-1 hidden truncate text-[0.82rem] text-slate/80 sm:block">{e.message}</span>}
                       <span className="mt-1.5 flex items-center gap-2"><Pill tone={STATUS[e.status]?.tone}>{STATUS[e.status]?.label ?? e.status}</Pill>{crew && <span className="inline-flex items-center gap-1 text-xs text-slate"><Icon name="file" className="size-3.5" />{e.files.length} {e.files.length === 1 ? "file" : "files"}</span>}</span>
                     </span>
                   </Link>
@@ -54,10 +58,7 @@ export function Inbox({ base, items, open, statuses, sp, crew, doc = 0 }: Props)
             })}
           </ul>
         ) : <Empty title="Nothing here">{q ? "No match for that search." : "New ones will appear here the moment they're sent."}</Empty>}
-      </section>
-
-      {open ? <Detail e={open} back={link({})} crew={crew} doc={doc} docLink={(d) => link({ id: open.id, doc: String(d) })} />
-        : <section className="card hidden min-h-[560px] place-items-center xl:grid"><Empty title={crew ? "Pick an application" : "Pick an enquiry"}>Its details, documents and reply options open here.</Empty></section>}
+      </section>)}
     </div>
   );
 }
@@ -66,16 +67,16 @@ function Chip({ href, on, children }: { href: string; on: boolean; children: Rea
   return <Link href={href} scroll={false} className={`shrink-0 rounded-full px-3 py-1.5 text-[0.8rem] font-semibold transition ${on ? "bg-brand text-white" : "bg-[#f0f4f7] text-slate hover:text-ink"}`}>{children}</Link>;
 }
 
-function Detail({ e, back, crew, doc, docLink }: { e: Enquiry; back: string; crew?: boolean; doc: number; docLink: (d: number) => string }) {
+function Detail({ e, back, crew, doc, docLink, templates, sender }: { e: Enquiry; back: string; crew?: boolean; doc: number; docLink: (d: number) => string; templates: Template[]; sender: string }) {
   const digits = (e.phone ?? "").replace(/\D/g, "");
-  const subject = encodeURIComponent(`Re: your MAREX ${crew ? "application" : "enquiry"} (${e.ref})`);
+  const vars = { first_name: e.name.split(" ")[0], name: e.name, ref: e.ref, company: e.company ?? "", service: SERVICE[e.service ?? "general"] ?? "your request", rank: String(e.details.rank ?? "crew"), sender };
   const details = Object.entries(e.details).filter(([, v]) => v !== "" && v != null);
   const statuses = crew ? ["new", "shortlisted", "contacted", "not_suitable"] : ["new", "in_progress", "answered", "closed", "spam"];
   const file = e.files[doc] ?? e.files[0];
   return (
     <section className="card overflow-hidden">
       <div className="border-b border-[#eef2f6] p-5 sm:p-7">
-        <Link href={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate hover:text-ink xl:hidden"><Icon name="back" className="size-4" />Back to list</Link>
+        <Link href={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate hover:text-ink"><Icon name="back" className="size-4" />Back to {crew ? "applications" : "inbox"}</Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Avatar name={e.name} size={52} />
@@ -88,7 +89,7 @@ function Detail({ e, back, crew, doc, docLink }: { e: Enquiry; back: string; cre
         </div>
         <p className="mt-4 text-xs text-slate">Ref <span className="font-mono font-semibold text-ink">{e.ref}</span> · received {fmtDate(e.created_at, true)} at {fmtTime(e.created_at)}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <a href={`mailto:${e.email}?subject=${subject}`} className="abtn abtn-primary"><Icon name="mail" className="size-[18px]" />Reply by email</a>
+          <a href="#reply" className="abtn abtn-primary"><Icon name="mail" className="size-[18px]" />Reply by email</a>
           {digits && <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="abtn abtn-line"><Icon name="whatsapp" className="size-[18px]" />WhatsApp</a>}
           {e.phone && <a href={`tel:${e.phone.replace(/\s/g, "")}`} className="abtn abtn-line"><Icon name="phone" className="size-[18px]" />Call</a>}
         </div>
@@ -121,6 +122,11 @@ function Detail({ e, back, crew, doc, docLink }: { e: Enquiry; back: string; cre
               ) : <p className="mt-2 text-sm text-slate">No files attached.</p>}
             </div>
           )}
+          <div id="reply" className="scroll-mt-6 rounded-2xl border border-[#e3e9ef] p-5 sm:p-6">
+            <h3 className="font-semibold">Reply to {e.name.split(" ")[0]}</h3>
+            <p className="mb-5 mt-1 text-sm text-slate">Goes to {e.email} from the MAREX address. Their reply comes back to the MAREX inbox.</p>
+            <Composer key={e.id} templates={templates.filter((t) => t.group === (crew ? "crew" : "enquiry"))} vars={vars} to={e.email} action={sendReply} hidden={{ id: e.id, ...(crew ? { crew: "1" } : {}) }} sendLabel="Send reply" />
+          </div>
         </div>
         <aside className="border-t border-[#eef2f6] bg-[#fafbfd] p-5 sm:p-7 2xl:border-l 2xl:border-t-0">
           <h3 className="font-semibold">Manage</h3>
@@ -135,6 +141,8 @@ function Detail({ e, back, crew, doc, docLink }: { e: Enquiry; back: string; cre
             <textarea id="notes" name="notes" defaultValue={e.admin_notes ?? ""} placeholder="Only the MAREX team sees this." className="inp" />
             <div className="mt-4"><Submit /></div>
           </ActionForm>
+          <p className="mt-6 text-xs leading-relaxed text-slate">Status and notes are for the team only. The person never sees them.</p>
+          <form action={deleteEnquiry} className="mt-6 border-t border-[#eef2f6] pt-5"><input type="hidden" name="id" value={e.id} /><Confirm message={`Delete ${crew ? "this application and its documents" : "this enquiry"} for good?`} className="abtn abtn-danger w-full"><Icon name="trash" className="size-[18px]" />Delete</Confirm></form>
         </aside>
       </div>
     </section>

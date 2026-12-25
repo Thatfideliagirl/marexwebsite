@@ -23,6 +23,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     { href: "/admin/enquiries", label: "Enquiries", icon: "enquiries", badge: n.enquiries },
     { href: "/admin/applications", label: "Crew applications", icon: "crew", badge: n.crew },
     { href: "/admin/subscribers", label: "Subscribers", icon: "subscribers" },
+    { href: "/admin/templates", label: "Email templates", icon: "mail" },
   ];
   const manage: NavItem[] = [
     { href: "/admin/news", label: "News", icon: "news" },

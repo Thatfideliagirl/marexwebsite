@@ -181,3 +181,40 @@ export function newsState(n: News, now = Date.now()) {
   if (end && end <= now) return { label: "Ended", tone: "muted" as const, end };
   return { label: "Live", tone: "good" as const, end };
 }
+
+// ---------- email templates ----------
+// Saved in site_settings ("email_templates") as JSON, so no new table is needed.
+// {first_name}, {name}, {ref}, {company}, {service}, {rank} and {sender} are filled in when used.
+export type Template = { id: string; group: "enquiry" | "crew" | "subscribers"; name: string; subject: string; body: string };
+const SIGN = "Kind regards,\n{sender}\nMAREX · Marine Experts Shipping Company Ltd\n+234 815 867 8204";
+export const templateDefaults: Template[] = [
+  { id: "t1", group: "enquiry", name: "Quote: we need a few details", subject: "Your MAREX quote request ({ref})",
+    body: `Dear {first_name},\n\nThank you for your quote request. So we can give you an accurate price, please send us:\n\n- Vessel name and IMO number\n- Port and expected arrival date (ETA)\n- The services you need while she is alongside\n\nOnce we have these, we will send a written quote the same working day.\n\n${SIGN}` },
+  { id: "t2", group: "enquiry", name: "Quote: here is our price", subject: "MAREX quote for {service} ({ref})",
+    body: `Dear {first_name},\n\nThank you for choosing MAREX. Here is our quote for {service}:\n\n[Write the scope and the price here]\n\nThis quote is valid for 14 days. Reply to this email or message us on WhatsApp to confirm, and we will start preparing straight away.\n\n${SIGN}` },
+  { id: "t3", group: "enquiry", name: "Message: general reply", subject: "Re: your message to MAREX ({ref})",
+    body: `Dear {first_name},\n\nThank you for getting in touch with MAREX.\n\n[Write your reply here]\n\nIf it is easier to talk, call or WhatsApp us on +234 815 867 8204.\n\n${SIGN}` },
+  { id: "t4", group: "crew", name: "Crew: shortlisted", subject: "Your MAREX application ({ref})",
+    body: `Dear {first_name},\n\nThank you for applying to MAREX as {rank}. We have checked your documents and you are on our shortlist.\n\nWe will contact you as soon as a vessel needs your rank. Please keep your certificates valid and tell us if your availability changes.\n\n${SIGN}` },
+  { id: "t5", group: "crew", name: "Crew: documents needed", subject: "Documents for your MAREX application ({ref})",
+    body: `Dear {first_name},\n\nThank you for applying to MAREX. To complete your application, please reply with clear copies of:\n\n- [List the missing certificates or documents]\n\nPDF or clear photos are fine.\n\n${SIGN}` },
+  { id: "t6", group: "crew", name: "Crew: not suitable right now", subject: "Your MAREX application ({ref})",
+    body: `Dear {first_name},\n\nThank you for your interest in working with MAREX. We don't have a suitable role for your profile at the moment.\n\nWe will keep your application on file and contact you if that changes. We wish you fair winds.\n\n${SIGN}` },
+  { id: "t7", group: "subscribers", name: "News: company update", subject: "News from MAREX",
+    body: `Hello,\n\n[Write your update here: a new vessel, a new service, a recruitment drive]\n\nRead more on our website: www.marexshipping.com/news\n\n${SIGN}` },
+  { id: "t8", group: "subscribers", name: "News: holiday hours", subject: "MAREX holiday hours",
+    body: `Hello,\n\nOur office will be closed from [date] to [date]. Our duty agent stays on call 24/7 on +234 815 867 8204 for vessels in port.\n\nWe wish you a safe and happy holiday season.\n\n${SIGN}` },
+];
+export async function getTemplates(): Promise<Template[]> {
+  if (DEMO) return templateDefaults;
+  const { data } = (await db()?.from("site_settings").select("value").eq("key", "email_templates").maybeSingle()) ?? {};
+  try { const list = JSON.parse(data?.value ?? ""); if (Array.isArray(list)) return list as Template[]; } catch {}
+  return templateDefaults;
+}
+// Automatic emails: "on" unless switched off on the Templates page.
+export async function getMailPrefs(): Promise<{ alert: boolean; thanks: boolean }> {
+  if (DEMO) return { alert: true, thanks: true };
+  const { data } = (await db()?.from("site_settings").select("key,value").in("key", ["mail_alert", "mail_thanks"])) ?? {};
+  const m = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  return { alert: m.mail_alert !== "off", thanks: m.mail_thanks !== "off" };
+}

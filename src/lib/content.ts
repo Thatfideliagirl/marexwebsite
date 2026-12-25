@@ -51,6 +51,8 @@ export async function getPublicNews(): Promise<PublicNews[]> {
   "use cache";
   cacheTag("news");
   cacheLife("hours");
+  // Local preview only (ADMIN_DEMO=1, no database): one sample notice so the pop-up can be seen.
+  if (process.env.ADMIN_DEMO === "1" && !process.env.SUPABASE_SECRET_KEY) return [{ id: "demo", title: "Holiday hours: duty agent on call 24/7", summary: "Our office closes 24 Dec to 2 Jan. Vessels in port are still covered day and night.", body: "", cover_url: "/photos/fleet-tug.jpg", publish_at: new Date().toISOString(), pinned: true }];
   const { data } = (await db()?.from("news").select("id,title,summary,body,cover_url,publish_at,pinned,published,display_days")
     .eq("published", true).order("pinned", { ascending: false }).order("publish_at", { ascending: false }).limit(60)) ?? {};
   const now = Date.now();

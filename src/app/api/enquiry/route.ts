@@ -76,9 +76,12 @@ export async function POST(req: Request) {
     .filter(([, v]) => v);
   const table = `<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#475467;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0">${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`;
 
+  // Automatic emails can be switched off on the admin Templates page (to save the daily email limit).
+  const { data: pref } = (await supa?.from("site_settings").select("key,value").in("key", ["mail_alert", "mail_thanks"])) ?? {};
+  const off = new Set((pref ?? []).filter((r) => r.value === "off").map((r) => r.key));
   await Promise.all([
-    sendMail({ to: NOTIFY_TO, replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table + (id ? `<p style="margin-top:20px"><a href="${SITE}/admin/${kind === "crew" ? "applications" : "enquiries"}?id=${id}" style="display:inline-block;background:#e0b85c;color:#0a1a2f;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none">Open in the MAREX admin</a></p>` : "")) }),
-    sendMail({ to: email, subject: `We have your ${LABEL[kind].toLowerCase()} (${ref})`, html: shell(`Thank you, ${name.split(" ")[0]}.`,
+    !off.has("mail_alert") && sendMail({ to: NOTIFY_TO, replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table + (id ? `<p style="margin-top:20px"><a href="${SITE}/admin/${kind === "crew" ? "applications" : "enquiries"}?id=${id}" style="display:inline-block;background:#e0b85c;color:#0a1a2f;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none">Open in the MAREX admin</a></p>` : "")) }),
+    !off.has("mail_thanks") && sendMail({ to: email, subject: `We have your ${LABEL[kind].toLowerCase()} (${ref})`, html: shell(`Thank you, ${name.split(" ")[0]}.`,
       `<p>We have received your ${esc(LABEL[kind].toLowerCase())}. Your reference is <strong>${ref}</strong>. Keep it handy if you contact us about this.</p><p>Someone from MAREX will reply shortly.</p>`) }),
   ]);
 

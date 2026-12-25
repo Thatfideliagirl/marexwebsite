@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/server/supabase";
 import { requireAdmin, logActivity, authClient, DEMO, type Admin } from "@/lib/server/session";
-import { sendMail, shell, esc, NOTIFY_TO } from "@/lib/server/mail";
+import { sendMail, shell, esc, textToHtml, NOTIFY_TO } from "@/lib/server/mail";
+import { getTemplates, type Template } from "@/lib/server/admin-data";
 
 // Every admin change goes through here: checks the person is signed in, writes with the
 // server key, records who did it, and refreshes the public pages that show it.
@@ -42,6 +43,83 @@ export async function updateEnquiry(_: Result | null, f: FormData): Promise<Resu
   return done();
 }
 
+export async function deleteEnquiry(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const id = s(f, "id");
+  const { data } = await g.supa.from("enquiries").select("name,ref,kind,files").eq("id", id).single();
+  if (data?.files?.length) await g.supa.storage.from("applications").remove(data.files);
+  await g.supa.from("enquiries").delete().eq("id", id);
+  await logActivity(g.me, data?.kind === "crew" ? "Deleted a crew application" : "Deleted an enquiry", data ? `${data.name} · ${data.ref}` : "");
+  redirect(data?.kind === "crew" ? "/admin/applications" : "/admin/enquiries");
+}
+
+// Sends a reply to the person who wrote in, from the MAREX address. Replies come back to the MAREX inbox.
+export async function sendReply(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id"), subject = s(f, "subject", 200), body = s(f, "body", 20000);
+  if (!subject || !body) return { ok: false, message: "Add a subject and a message." };
+  if (/\[[^\]]*(here|date|list)[^\]]*\]/i.test(body)) return { ok: false, message: "Fill in the parts in [square brackets] before sending." };
+  const { data: e } = await g.supa.from("enquiries").select("email,name,ref,status,admin_notes").eq("id", id).single();
+  if (!e) return { ok: false, message: "Enquiry not found." };
+  const copy = f.get("copy") === "on" && NOTIFY_TO ? NOTIFY_TO : undefined;
+  const sent = await sendMail({ to: e.email, subject, html: shell("", textToHtml(body)), cc: copy });
+  if (!sent) return { ok: false, message: "The email didn't send. Check the daily limit in Resend, or use Open in Gmail instead." };
+  const stamp = new Date().toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const note = `Replied by email on ${stamp} (${g.me.name}): "${subject}"`;
+  await g.supa.from("enquiries").update({ status: ["new", "in_progress"].includes(e.status) ? (e.status === "new" && f.get("crew") ? "contacted" : "answered") : e.status, admin_notes: [e.admin_notes, note].filter(Boolean).join("\n") }).eq("id", id);
+  await logActivity(g.me, "Replied by email", `${e.name} · ${e.ref}`);
+  return done(`Sent to ${e.email}${copy ? `, with a copy to ${copy}` : ""}.`);
+}
+
+// Emails every active subscriber, 100 per request (Resend's batch size).
+export async function sendBroadcast(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const subject = s(f, "subject", 200), body = s(f, "body", 20000);
+  if (!subject || !body) return { ok: false, message: "Add a subject and a message." };
+  if (/\[[^\]]*(here|date|list)[^\]]*\]/i.test(body)) return { ok: false, message: "Fill in the parts in [square brackets] before sending." };
+  const sent = await emailSubscribers(g.supa, { title: subject, html: textToHtml(body) });
+  if (!sent) return { ok: false, message: "Nothing was sent. Either there are no active subscribers, or the daily email limit was reached." };
+  if (f.get("copy") === "on" && NOTIFY_TO) await sendMail({ to: NOTIFY_TO, subject: `[Copy] ${subject}`, html: shell("", textToHtml(body)) });
+  await logActivity(g.me, "Emailed subscribers", `${sent} subscribers · ${subject}`);
+  return done(`Sent to ${sent} subscribers.`);
+}
+
+// ---------- templates ----------
+async function writeTemplates(supa: NonNullable<ReturnType<typeof db>>, list: Template[]) {
+  return supa.from("site_settings").upsert({ key: "email_templates", value: JSON.stringify(list), updated_at: new Date().toISOString() });
+}
+export async function saveTemplate(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const id = s(f, "id") || `t${Date.now().toString(36)}`;
+  const group = (["enquiry", "crew", "subscribers"].includes(s(f, "group")) ? s(f, "group") : "enquiry") as Template["group"];
+  const t: Template = { id, group, name: s(f, "name", 80), subject: s(f, "subject", 200), body: s(f, "body", 20000) };
+  if (!t.name || !t.subject || !t.body) return { ok: false, message: "Add a name, a subject and the message." };
+  const list = await getTemplates(); const i = list.findIndex((x) => x.id === id);
+  if (i >= 0) list[i] = t; else list.push(t);
+  const { error } = await writeTemplates(g.supa, list);
+  if (error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, i >= 0 ? "Edited an email template" : "Added an email template", t.name);
+  refresh(); redirect("/admin/templates");
+}
+export async function deleteTemplate(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const list = await getTemplates(), t = list.find((x) => x.id === s(f, "id"));
+  await writeTemplates(g.supa, list.filter((x) => x.id !== s(f, "id")));
+  await logActivity(g.me, "Deleted an email template", t?.name ?? "");
+  refresh(); redirect("/admin/templates");
+}
+export async function saveMailPrefs(_: Result | null, f: FormData): Promise<Result> {
+  const g = await guard(); if ("ok" in g) return g;
+  const now = new Date().toISOString();
+  const { error } = await g.supa.from("site_settings").upsert([
+    { key: "mail_alert", value: f.get("alert") === "on" ? "on" : "off", updated_at: now },
+    { key: "mail_thanks", value: f.get("thanks") === "on" ? "on" : "off", updated_at: now },
+  ]);
+  if (error) return { ok: false, message: "Could not save." };
+  await logActivity(g.me, "Changed automatic emails");
+  return done();
+}
+
 // ---------- news ----------
 export async function saveNews(_: Result | null, f: FormData): Promise<Result> {
   const g = await guard(); if ("ok" in g) return g;
@@ -71,7 +149,7 @@ export async function saveNews(_: Result | null, f: FormData): Promise<Result> {
   return { ok: true, message: `Saved.${extra}` };
 }
 
-async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { title: string; summary: string | null; slug: string; cover_url: string | null }) {
+async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { title: string; summary?: string | null; cover_url?: string | null; html?: string }) {
   const key = process.env.RESEND_API_KEY; if (!key) return 0;
   const { data } = await supa.from("subscribers").select("email,unsubscribe_token").eq("status", "active");
   if (!data?.length) return 0;
@@ -81,7 +159,7 @@ async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { t
   for (let i = 0; i < data.length; i += 100) {
     const batch = data.slice(i, i + 100).map((r) => ({
       from, to: [r.email], reply_to: NOTIFY_TO || undefined, subject: n.title,
-      html: shell(n.title, `${n.cover_url ? `<img src="${esc(n.cover_url.startsWith("http") ? n.cover_url : base + n.cover_url)}" alt="" style="width:100%;border-radius:6px;margin-bottom:16px">` : ""}<p>${esc(n.summary ?? "")}</p><p><a href="${base}/news" style="color:#0b6474;font-weight:bold">Read on the MAREX website</a></p><p style="font-size:12px;color:#475467">Don't want these? <a href="${base}/api/subscribe?unsubscribe=${r.unsubscribe_token}" style="color:#475467">Unsubscribe</a>.</p>`),
+      html: shell(n.html ? "" : n.title, `${n.html ?? `${n.cover_url ? `<img src="${esc(n.cover_url.startsWith("http") ? n.cover_url : base + n.cover_url)}" alt="" style="width:100%;border-radius:6px;margin-bottom:16px">` : ""}<p>${esc(n.summary ?? "")}</p><p><a href="${base}/news" style="color:#0b6474;font-weight:bold">Read on the MAREX website</a></p>`}<p style="font-size:12px;color:#475467">Don't want these? <a href="${base}/api/subscribe?unsubscribe=${r.unsubscribe_token}" style="color:#475467">Unsubscribe</a>.</p>`),
     }));
     const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });
     if (r.ok) sent += batch.length; else console.error("resend batch", r.status, await r.text().catch(() => ""));
@@ -89,6 +167,16 @@ async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { t
   return sent;
 }
 
+export async function newsOp(f: FormData) {
+  const g = await guard(); if ("ok" in g) return;
+  const id = s(f, "id"), op = s(f, "op");
+  if (op === "delete") { const { data } = await g.supa.from("news").delete().eq("id", id).select("title").single(); await logActivity(g.me, "Deleted news", data?.title ?? ""); }
+  if (op === "toggle") {
+    const { data } = await g.supa.from("news").select("title,published").eq("id", id).single();
+    if (data) { await g.supa.from("news").update({ published: !data.published }).eq("id", id); await logActivity(g.me, data.published ? "Took news down" : "Put news live", data.title); }
+  }
+  updateTag("news"); refresh();
+}
 export async function deleteNews(f: FormData) {
   const g = await guard(); if ("ok" in g) return;
   const { data } = await g.supa.from("news").delete().eq("id", s(f, "id")).select("title").single();

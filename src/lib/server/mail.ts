@@ -16,7 +16,7 @@ export function shell(title: string, inner: string) {
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden">
     <div style="background:#0a1a2f;color:#ffffff;padding:20px 24px;font-weight:700;letter-spacing:2px">MAREX</div>
     <div style="padding:24px;color:#0b1626;font-size:15px;line-height:1.6">
-      <h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>${inner}
+      ${title ? `<h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>` : ""}${inner}
     </div>
     <div style="padding:16px 24px;color:#475467;font-size:12px;border-top:1px solid #eef2f6">
       ${esc(site.legalName)} · ${esc(site.address)}
@@ -24,14 +24,19 @@ export function shell(title: string, inner: string) {
   </div></div>`;
 }
 
-export async function sendMail(opts: { to: string; subject: string; html: string; replyTo?: string }) {
+// Plain text typed in the admin (templates, replies) -> safe email HTML with paragraphs.
+export function textToHtml(text: string) {
+  return text.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+export async function sendMail(opts: { to: string; subject: string; html: string; replyTo?: string; cc?: string }) {
   const key = process.env.RESEND_API_KEY;
   if (!key || !opts.to) return false;
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...((opts.replyTo || NOTIFY_TO) ? { reply_to: opts.replyTo || NOTIFY_TO } : {}) }),
+      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...(opts.cc ? { cc: [opts.cc] } : {}), ...((opts.replyTo || NOTIFY_TO) ? { reply_to: opts.replyTo || NOTIFY_TO } : {}) }),
     });
     if (!r.ok) console.error("resend", r.status, await r.text().catch(() => ""));
     return r.ok;

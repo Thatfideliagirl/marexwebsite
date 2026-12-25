@@ -129,7 +129,7 @@ a, button, summary, label:has(input) { cursor: pointer; }
 .admin main .grid > * { min-width: 0; }
 
 /* ── Port call story (homepage "How it works") ── */
-.pc { --pc-line: color-mix(in srgb, var(--color-ink) 12%, transparent); --pc-water: color-mix(in srgb, var(--color-navy-900, #062343) 7%, var(--color-paper)); position: relative; height: 640vh; }
+.pc { --pc-line: color-mix(in srgb, var(--color-ink) 12%, transparent); --pc-water: color-mix(in srgb, var(--color-navy-900, #062343) 7%, var(--color-paper)); position: relative; height: 520vh; }
 :root[data-theme="night"] .pc { --pc-water: #0a2240; }
 .pc-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .pc-sea { position: absolute; inset: auto 0 0 0; background: linear-gradient(var(--pc-water), var(--color-paper) 85%); }
@@ -198,3 +198,20 @@ a, button, summary, label:has(input) { cursor: pointer; }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-settle, .hero-rise > * { animation: none; } }
 :root[data-theme="night"] .tick { color: var(--color-teal-400); }
+
+/* ── News pop-up ── */
+.news-pop { opacity: 0; transform: translateY(24px) scale(.98); pointer-events: none; transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.news-pop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.news-pop-line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--color-gold-400); transform-origin: left; animation: news-line linear forwards; }
+@keyframes news-line { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ── Footer letters: a light that follows the cursor ── */
+@property --mx { syntax: "<length>"; inherits: true; initial-value: 30vw; }
+.footer-mark-glow { color: transparent; background: linear-gradient(100deg, #e0b85c 10%, #5fd0c4 50%, #e0b85c 90%); -webkit-background-clip: text; background-clip: text;
+  -webkit-mask-image: radial-gradient(circle min(22vw, 300px) at var(--mx) var(--my, 50%), #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+  mask-image: radial-gradient(circle min(22vw, 300px) at var(--mx) var(--my, 50%), #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+  opacity: 0; transition: opacity .5s; }
+@media (hover: hover) { .footer-mark:hover .footer-mark-glow { opacity: .9; } }
+@media (hover: none) { .footer-mark-glow { opacity: .75; animation: mark-drift 7s ease-in-out infinite alternate; } }
+@keyframes mark-drift { from { --mx: 5vw; } to { --mx: 95vw; } }
+@media (prefers-reduced-motion: reduce) { .footer-mark-glow { animation: none; } }

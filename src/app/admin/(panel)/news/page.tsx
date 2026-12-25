@@ -5,7 +5,7 @@ import { getNews, getSubscribers, newsState, type News } from "@/lib/server/admi
 import { PageHead, Pill, Empty, Toggle, fmtDate, fmtNum, clock } from "../../_ui/ui";
 import { Icon } from "../../_ui/icons";
 import { ActionForm, Submit, PhotoPick, Confirm } from "../../_ui/forms";
-import { saveNews, deleteNews } from "../../actions";
+import { saveNews, deleteNews, newsOp } from "../../actions";
 
 export const metadata: Metadata = { title: "News" };
 const DURATIONS = [["0", "Until I take it down"], ["7", "1 week"], ["14", "2 weeks"], ["30", "1 month"], ["60", "2 months"], ["90", "3 months"]];
@@ -27,15 +27,20 @@ export default async function NewsAdmin({ searchParams }: PageProps<"/admin/news
           {posts.map((p) => {
             const st = newsState(p, now);
             return (
-              <Link key={p.id} href={`/admin/news?edit=${p.id}`} className="card row-link group flex items-center gap-4 p-3 pr-5 sm:gap-5">
+              <div key={p.id} className="card flex flex-wrap items-center gap-3 p-3 pr-4 sm:flex-nowrap">
+              <Link href={`/admin/news?edit=${p.id}`} className="row-link group flex min-w-0 flex-1 items-center gap-4 rounded-xl sm:gap-5">
                 <span className="relative block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-[#e9eef3] sm:w-36">{p.cover_url ? <img src={p.cover_url} alt="" className="size-full object-cover" /> : <Icon name="news" className="absolute inset-0 m-auto size-6 text-[#9fb0c2]" />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2"><Pill tone={st.tone}>{st.label}</Pill>{p.pinned && <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8a5f00]"><Icon name="pin" className="size-3.5" />Pinned</span>}{p.notified_at && <span className="inline-flex items-center gap-1 text-xs text-slate"><Icon name="mail" className="size-3.5" />Emailed</span>}</span>
                   <span className="mt-1.5 block truncate font-display text-[1.05rem] font-semibold">{p.title}</span>
                   <span className="mt-0.5 block text-sm text-slate">{when(p, st.end, now)}</span>
                 </span>
-                <Icon name="arrow" className="hidden size-5 text-slate transition group-hover:translate-x-0.5 sm:block" />
               </Link>
+              <form action={newsOp} className="flex w-full shrink-0 gap-2 sm:w-auto"><input type="hidden" name="id" value={p.id} />
+                <button name="op" value="toggle" className="abtn abtn-line !min-h-9 !px-3 !text-sm">{p.published ? "Take down" : "Put live"}</button>
+                <Confirm name="op" value="delete" message="Delete this post for good?" className="abtn abtn-danger !min-h-9 !px-3 !text-sm"><Icon name="trash" className="size-4" />Delete</Confirm>
+              </form>
+              </div>
             );
           })}
         </div>
