@@ -17,7 +17,7 @@ export default async function Team({ searchParams }: PageProps<"/admin/team">) {
   const [team, activity] = await Promise.all([getTeam(), getActivity(80, who)]);
   const now = clock();
   const h = await headers();
-  const signIn = `${process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`}/admin`;
+  const signIn = `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`}/admin`;
   const byDay = new Map<string, typeof activity>();
   for (const a of activity) { const k = fmtDate(a.created_at, true); (byDay.get(k) ?? byDay.set(k, []).get(k)!).push(a); }
   return (

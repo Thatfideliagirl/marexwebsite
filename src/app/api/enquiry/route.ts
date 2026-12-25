@@ -6,7 +6,7 @@ import { lines } from "@/config/site";
 // Receives quote / contact / crew enquiries (JSON, or multipart for crew applications with files).
 // Saves to Supabase, stores files privately, emails the MAREX inbox and acknowledges the sender.
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://marexwebsite.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://marexwebsite.vercel.app";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 4 * 1024 * 1024; // Vercel caps a request body at about 4.5 MB
 const OK_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png"];

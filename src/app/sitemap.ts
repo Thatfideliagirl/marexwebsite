@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://marexwebsite.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://marexwebsite.vercel.app";
 const PAGES = ["", "/about", "/services", "/services/agency", "/services/manning", "/services/logistics", "/fleet", "/news", "/careers", "/quote", "/contact", "/faq", "/privacy"];
 
 export default function sitemap(): MetadataRoute.Sitemap {

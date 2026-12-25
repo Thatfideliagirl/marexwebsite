@@ -75,7 +75,7 @@ async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { t
   const key = process.env.RESEND_API_KEY; if (!key) return 0;
   const { data } = await supa.from("subscribers").select("email,unsubscribe_token").eq("status", "active");
   if (!data?.length) return 0;
-  const host = (await headers()).get("host"); const base = process.env.NEXT_PUBLIC_SITE_URL || `https://${host}`;
+  const host = (await headers()).get("host"); const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || `https://${host}`;
   const from = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
   let sent = 0;
   for (let i = 0; i < data.length; i += 100) {
@@ -175,7 +175,7 @@ export async function saveSettings(_: Result | null, f: FormData): Promise<Resul
 }
 
 // ---------- team (owners only) ----------
-async function origin() { const h = await headers(); return process.env.NEXT_PUBLIC_SITE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`; }
+async function origin() { const h = await headers(); return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`; }
 
 export async function inviteMember(_: Result | null, f: FormData): Promise<Result> {
   const g = await guard(true); if ("ok" in g) return g;

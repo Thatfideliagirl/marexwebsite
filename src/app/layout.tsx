@@ -5,7 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import { site } from "@/config/site";
 
-const url = process.env.NEXT_PUBLIC_SITE_URL || "https://marexwebsite.vercel.app";
+const url = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://marexwebsite.vercel.app";
 const title = "MAREX | Shipping Agency, Manning & Marine Logistics in Port Harcourt";
 
 export const metadata: Metadata = {
