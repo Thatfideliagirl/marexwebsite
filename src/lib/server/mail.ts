@@ -5,6 +5,7 @@ import { site } from "@/config/site";
 // onboarding@resend.dev and Resend only delivers to the Resend account's own address,
 // so acknowledgements to the public will fail quietly; company notifications still arrive.
 const FROM = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://www.marexshipping.com";
 export const NOTIFY_TO = process.env.NOTIFY_EMAIL || site.email || "";
 
 export function esc(s: unknown) {
@@ -14,12 +15,14 @@ export function esc(s: unknown) {
 export function shell(title: string, inner: string) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;background:#eef2f6;padding:24px">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden">
-    <div style="background:#0a1a2f;color:#ffffff;padding:20px 24px;font-weight:700;letter-spacing:2px">MAREX</div>
+    <div style="background:#0a1a2f;padding:22px 24px"><img src="${SITE}/brand/email-logo.png" width="200" height="47" alt="MAREX" style="display:block;border:0;color:#ffffff;font-weight:700;font-size:20px;letter-spacing:2px"></div>
+    <div style="height:3px;background:#e0b85c;line-height:3px;font-size:0">&nbsp;</div>
     <div style="padding:24px;color:#0b1626;font-size:15px;line-height:1.6">
       ${title ? `<h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>` : ""}${inner}
     </div>
     <div style="padding:16px 24px;color:#475467;font-size:12px;border-top:1px solid #eef2f6">
-      ${esc(site.legalName)} · ${esc(site.address)}
+      <strong style="color:#0b1626">${esc(site.legalName)}</strong><br>${esc(site.address)}<br>
+      <a href="${SITE}" style="color:#0b6474;text-decoration:none">www.marexshipping.com</a> · ${esc(site.phone ?? "")}
     </div>
   </div></div>`;
 }

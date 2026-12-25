@@ -31,6 +31,7 @@ export function Composer({ templates, vars, to, action, hidden = {}, sendLabel =
   return (
     <form action={run} onSubmit={(e) => { if (confirmText && !confirm(confirmText)) e.preventDefault(); }} className="space-y-4">
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      {to.includes("@") && <p className="text-sm text-slate">To: <a href={gmail} target="_blank" rel="noreferrer" title="Open this message in Gmail" className="font-semibold text-teal-700 underline-offset-4 hover:underline">{to}</a> <span className="text-xs">(click to open in Gmail with your message)</span></p>}
       <div>
         <label className="lbl" htmlFor="tpl">Start from a template</label>
         <select id="tpl" value={pick} onChange={(e) => use(e.target.value)} className="inp">
@@ -55,7 +56,8 @@ export function Composer({ templates, vars, to, action, hidden = {}, sendLabel =
         <button type="button" className="abtn abtn-line" onClick={() => { navigator.clipboard.writeText(`${subject}\n\n${body}`); setCopied(true); }}><Icon name="file" className="size-[18px]" />{copied ? "Copied" : "Copy text"}</button>
       </div>
       <p className="text-xs text-slate">Open in Gmail and Copy text don&apos;t use the website&apos;s daily email allowance.</p>
-      {res && <div role="status" className={`rounded-xl px-4 py-3 text-sm font-medium ${res.ok ? "bg-[#e8f6ee] text-[#16572f]" : "bg-[#fdeceb] text-[#912018]"}`}>{res.message}</div>}
+      {res && <div role="status" className={`rounded-xl px-4 py-3 text-sm font-medium ${res.ok ? "bg-[#e8f6ee] text-[#16572f]" : "bg-[#fdeceb] text-[#912018]"}`}>{res.message}
+        {!res.ok && to.includes("@") && subject && body && <div className="mt-3"><p className="mb-2 font-normal">Send it by hand instead. Everything is already written; just press Send:</p><HandSend to={to} subject={subject} body={body} /></div>}</div>}
     </form>
   );
 }
@@ -67,4 +69,15 @@ function Send({ label }: { label: string }) {
 export function CopyAll({ emails }: { emails: string[] }) {
   const [done, setDone] = useState(false);
   return <button type="button" className="abtn abtn-line" onClick={() => { navigator.clipboard.writeText(emails.join(", ")); setDone(true); }}><Icon name="file" className="size-[18px]" />{done ? `Copied ${emails.length} emails` : "Copy all emails"}</button>;
+}
+
+// "Send it by hand": opens Gmail (web) or the phone's email app with the message already written.
+export function HandSend({ to, subject, body }: { to: string; subject: string; body: string }) {
+  const su = encodeURIComponent(subject), bo = encodeURIComponent(body);
+  return (
+    <span className="flex flex-wrap gap-2">
+      <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${su}&body=${bo}`} target="_blank" rel="noreferrer" className="abtn abtn-primary !min-h-10"><Icon name="mail" className="size-[18px]" />Open in Gmail</a>
+      <a href={`mailto:${to}?subject=${su}&body=${bo}`} className="abtn abtn-line !min-h-10"><Icon name="phone" className="size-[18px]" />Email app</a>
+    </span>
+  );
 }

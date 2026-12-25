@@ -3,7 +3,7 @@ import type { Enquiry } from "@/lib/server/admin-data";
 import type { Template } from "@/lib/server/admin-data";
 import { updateEnquiry, deleteEnquiry, sendReply } from "../actions";
 import { ActionForm, Submit, Confirm } from "./forms";
-import { Composer } from "./Composer";
+import { Composer, HandSend } from "./Composer";
 import { Avatar, Pill, Empty, STATUS, SERVICE, ago, fmtDate, fmtTime, clock } from "./ui";
 import { Icon } from "./icons";
 import { PdfView } from "./PdfView";
@@ -70,7 +70,9 @@ function Chip({ href, on, children }: { href: string; on: boolean; children: Rea
 function Detail({ e, back, crew, doc, docLink, templates, sender }: { e: Enquiry; back: string; crew?: boolean; doc: number; docLink: (d: number) => string; templates: Template[]; sender: string }) {
   const digits = (e.phone ?? "").replace(/\D/g, "");
   const vars = { first_name: e.name.split(" ")[0], name: e.name, ref: e.ref, company: e.company ?? "", service: SERVICE[e.service ?? "general"] ?? "your request", rank: String(e.details.rank ?? "crew"), sender };
-  const details = Object.entries(e.details).filter(([, v]) => v !== "" && v != null);
+  const details = Object.entries(e.details).filter(([k, v]) => !k.startsWith("_") && v !== "" && v != null);
+  const label = crew ? "crew application" : e.kind === "quote" ? "quote request" : "message";
+  const thanks = { subject: `We have your ${label} (${e.ref})`, body: `Dear ${e.name.split(" ")[0]},\n\nThank you for your ${label}. Your reference is ${e.ref}. Keep it handy if you contact us about this.\n\nSomeone from MAREX will reply shortly.\n\nKind regards,\n${sender}\nMAREX · Marine Experts Shipping Company Ltd` };
   const statuses = crew ? ["new", "shortlisted", "contacted", "not_suitable"] : ["new", "in_progress", "answered", "closed", "spam"];
   const file = e.files[doc] ?? e.files[0];
   return (
@@ -95,6 +97,12 @@ function Detail({ e, back, crew, doc, docLink, templates, sender }: { e: Enquiry
         </div>
       </div>
 
+      {e.details._thanks === "not_sent" && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#f3e3b5] bg-[#fdf6e3] px-5 py-4 text-sm sm:px-7">
+          <span className="min-w-[220px] flex-1"><strong>The automatic thank-you email didn&apos;t send</strong> (the daily email limit was reached). Send it yourself; the message is already written.</span>
+          <HandSend to={e.email} subject={thanks.subject} body={thanks.body} />
+        </div>
+      )}
       <div className="grid gap-0 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-7 p-5 sm:p-7">
           {e.message && <div><h3 className="text-sm font-semibold text-slate">{crew ? "About them" : "Their message"}</h3><p className="mt-2 whitespace-pre-line text-[0.98rem] leading-relaxed">{e.message}</p></div>}
