@@ -89,3 +89,10 @@ npx eslint src                                                     # must show 0
 ```
 Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind v4. Middleware is `src/proxy.ts`.
 Public content is read through `src/lib/content.ts` (cached, refreshed when the admin saves).
+
+## Keeping the database awake
+Supabase's free plan pauses a project after about a week with no database activity. `vercel.json` runs a
+Vercel Cron job once a day (06:17 UTC) that calls `/api/keepalive`, which reads one settings row. Check it in
+Vercel → project → Settings → Cron Jobs. Optional: add a `CRON_SECRET` environment variable (Secret) and
+Vercel sends it automatically; the route then refuses anyone else. Supabase Pro ($25/month) removes pausing
+entirely and adds daily backups.
