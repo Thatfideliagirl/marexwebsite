@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/server/supabase";
 import { requireAdmin, logActivity, authClient, DEMO, type Admin } from "@/lib/server/session";
-import { sendMail, shell, esc, textToHtml, NOTIFY_TO } from "@/lib/server/mail";
+import { sendMail, shell, esc, textToHtml, notifyTo } from "@/lib/server/mail";
 import { getTemplates, type Template } from "@/lib/server/admin-data";
 
 // Every admin change goes through here: checks the person is signed in, writes with the
@@ -61,7 +61,8 @@ export async function sendReply(_: Result | null, f: FormData): Promise<Result> 
   if (/\[[^\]]*(here|date|list)[^\]]*\]/i.test(body)) return { ok: false, message: "Fill in the parts in [square brackets] before sending." };
   const { data: e } = await g.supa.from("enquiries").select("email,name,ref,status,admin_notes").eq("id", id).single();
   if (!e) return { ok: false, message: "Enquiry not found." };
-  const copy = f.get("copy") === "on" && NOTIFY_TO ? NOTIFY_TO : undefined;
+  const inbox = await notifyTo();
+  const copy = f.get("copy") === "on" && inbox ? inbox : undefined;
   const sent = await sendMail({ to: e.email, subject, html: shell("", textToHtml(body)), cc: copy });
   if (!sent) return { ok: false, message: "The email didn't send. Check the daily limit in Resend, or use Open in Gmail instead." };
   const stamp = new Date().toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -79,7 +80,8 @@ export async function sendBroadcast(_: Result | null, f: FormData): Promise<Resu
   if (/\[[^\]]*(here|date|list)[^\]]*\]/i.test(body)) return { ok: false, message: "Fill in the parts in [square brackets] before sending." };
   const sent = await emailSubscribers(g.supa, { title: subject, html: textToHtml(body) });
   if (!sent) return { ok: false, message: "Nothing was sent. Either there are no active subscribers, or the daily email limit was reached." };
-  if (f.get("copy") === "on" && NOTIFY_TO) await sendMail({ to: NOTIFY_TO, subject: `[Copy] ${subject}`, html: shell("", textToHtml(body)) });
+  const inbox = await notifyTo();
+  if (f.get("copy") === "on" && inbox) await sendMail({ to: inbox, subject: `[Copy] ${subject}`, html: shell("", textToHtml(body)) });
   await logActivity(g.me, "Emailed subscribers", `${sent} subscribers · ${subject}`);
   return done(`Sent to ${sent} subscribers.`);
 }
@@ -155,10 +157,11 @@ async function emailSubscribers(supa: NonNullable<ReturnType<typeof db>>, n: { t
   if (!data?.length) return 0;
   const host = (await headers()).get("host"); const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || `https://${host}`;
   const from = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
+  const inbox = await notifyTo();
   let sent = 0;
   for (let i = 0; i < data.length; i += 100) {
     const batch = data.slice(i, i + 100).map((r) => ({
-      from, to: [r.email], reply_to: NOTIFY_TO || undefined, subject: n.title,
+      from, to: [r.email], reply_to: inbox || undefined, subject: n.title,
       html: shell(n.html ? "" : n.title, `${n.html ?? `${n.cover_url ? `<img src="${esc(n.cover_url.startsWith("http") ? n.cover_url : base + n.cover_url)}" alt="" style="width:100%;border-radius:6px;margin-bottom:16px">` : ""}<p>${esc(n.summary ?? "")}</p><p><a href="${base}/news" style="color:#0b6474;font-weight:bold">Read on the MAREX website</a></p>`}<p style="font-size:12px;color:#475467">Don't want these? <a href="${base}/api/subscribe?unsubscribe=${r.unsubscribe_token}" style="color:#475467">Unsubscribe</a>.</p>`),
     }));
     const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });

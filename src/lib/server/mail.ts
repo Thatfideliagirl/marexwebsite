@@ -1,5 +1,6 @@
 import "server-only";
 import { site } from "@/config/site";
+import { db } from "./supabase";
 
 // Sends through Resend. Until MAREX's domain is verified in Resend, the sender must be
 // onboarding@resend.dev and Resend only delivers to the Resend account's own address,
@@ -7,6 +8,15 @@ import { site } from "@/config/site";
 const FROM = process.env.MAIL_FROM || "MAREX <onboarding@resend.dev>";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://www.marexshipping.com";
 export const NOTIFY_TO = process.env.NOTIFY_EMAIL || site.email || "";
+// The inbox that gets enquiry alerts and copies: "Notification email" in Site settings, else the default above.
+export async function notifyTo(): Promise<string> {
+  try {
+    const { data } = (await db()?.from("site_settings").select("value").eq("key", "notify_email").maybeSingle()) ?? {};
+    const v = (data?.value ?? "").trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return v;
+  } catch {}
+  return NOTIFY_TO;
+}
 
 export function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -35,11 +45,12 @@ export function textToHtml(text: string) {
 export async function sendMail(opts: { to: string; subject: string; html: string; replyTo?: string; cc?: string }) {
   const key = process.env.RESEND_API_KEY;
   if (!key || !opts.to) return false;
+  const inbox = opts.replyTo ? "" : await notifyTo();
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...(opts.cc ? { cc: [opts.cc] } : {}), ...((opts.replyTo || NOTIFY_TO) ? { reply_to: opts.replyTo || NOTIFY_TO } : {}) }),
+      body: JSON.stringify({ from: FROM, to: [opts.to], subject: opts.subject, html: opts.html, ...(opts.cc ? { cc: [opts.cc] } : {}), ...((opts.replyTo || inbox) ? { reply_to: opts.replyTo || inbox } : {}) }),
     });
     if (!r.ok) console.error("resend", r.status, await r.text().catch(() => ""));
     return r.ok;

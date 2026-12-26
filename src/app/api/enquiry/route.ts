@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/supabase";
-import { sendMail, shell, esc, NOTIFY_TO } from "@/lib/server/mail";
+import { sendMail, shell, esc, notifyTo } from "@/lib/server/mail";
 import { lines } from "@/config/site";
 import { screen } from "@/lib/server/shield";
 
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   const { data: pref } = (await supa?.from("site_settings").select("key,value").in("key", ["mail_alert", "mail_thanks"])) ?? {};
   const off = new Set((pref ?? []).filter((r) => r.value === "off").map((r) => r.key));
   const [alerted, thanked] = await Promise.all([
-    off.has("mail_alert") ? null : sendMail({ to: NOTIFY_TO, replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table + (id ? `<p style="margin-top:20px"><a href="${SITE}/admin/${kind === "crew" ? "applications" : "enquiries"}?id=${id}" style="display:inline-block;background:#e0b85c;color:#0a1a2f;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none">Open in the MAREX admin</a></p>` : "")) }),
+    off.has("mail_alert") ? null : sendMail({ to: await notifyTo(), replyTo: email, subject: `${LABEL[kind]} ${ref} from ${name}`, html: shell(`New ${LABEL[kind].toLowerCase()}`, table + (id ? `<p style="margin-top:20px"><a href="${SITE}/admin/${kind === "crew" ? "applications" : "enquiries"}?id=${id}" style="display:inline-block;background:#e0b85c;color:#0a1a2f;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none">Open in the MAREX admin</a></p>` : "")) }),
     off.has("mail_thanks") ? null : sendMail({ to: email, subject: `We have your ${LABEL[kind].toLowerCase()} (${ref})`, html: shell(`Thank you, ${name.split(" ")[0]}.`,
       `<p>We have received your ${esc(LABEL[kind].toLowerCase())}. Your reference is <strong>${ref}</strong>. Keep it handy if you contact us about this.</p><p>Someone from MAREX will reply shortly.</p>`) }),
   ]);
